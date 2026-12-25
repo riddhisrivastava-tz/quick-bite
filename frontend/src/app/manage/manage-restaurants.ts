@@ -6,11 +6,12 @@ import { RestaurantApi, RestaurantSummary } from '../restaurants/restaurant-api'
 import { restaurantLook } from '../restaurants/restaurant-look';
 import { LoadError } from '../shared/load-error';
 import { Pagination } from '../shared/pagination';
+import { Switch } from '../shared/switch';
 
 /** US-04. There is no login, so this lists every restaurant. */
 @Component({
   selector: 'app-manage-restaurants',
-  imports: [RouterLink, LoadError, Pagination],
+  imports: [RouterLink, LoadError, Pagination, Switch],
   templateUrl: './manage-restaurants.html',
 })
 export class ManageRestaurants {

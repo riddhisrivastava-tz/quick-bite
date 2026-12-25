@@ -1,16 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { errorMessage } from '../core/error-message';
+import { requiredText } from '../core/form-rules';
 import { RestaurantApi, RestaurantDetails } from '../restaurants/restaurant-api';
-
-// The API checks the same rules again. Checking here just gives a faster answer.
-const requiredText = () =>
-  new FormControl('', {
-    nonNullable: true,
-    validators: [Validators.pattern(/\S/), Validators.required, Validators.maxLength(100)],
-  });
 
 /** US-01 */
 @Component({
@@ -21,7 +15,7 @@ const requiredText = () =>
 export class AddRestaurant {
   private readonly api = inject(RestaurantApi);
 
-  protected readonly form = new FormGroup({ name: requiredText(), city: requiredText() });
+  protected readonly form = new FormGroup({ name: requiredText(100), city: requiredText(100) });
   protected readonly saving = signal(false);
   protected readonly saveError = signal('');
   protected readonly added = signal<RestaurantDetails | null>(null);

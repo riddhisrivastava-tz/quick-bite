@@ -17,4 +17,8 @@ US-06 AC2 (an edit never changes a placed order) and US-07 AC3 (an unavailable d
 
 ## Part B: frontend
 
-The menu on the restaurant page with its filters, and a menu editor for the restaurant manager. Starts after Part A has been reviewed.
+| Story | Page | Tests |
+|---|---|---|
+| US-05, US-06 | `/manage/restaurants/:id` | adds and edits; price limits; a failed save keeps the form open |
+| US-07 | `/manage/restaurants/:id` | the switch takes a dish off sale |
+| US-08 | `/restaurants/:id` | filters in the URL reach the API; nonsense is ignored; unavailable dishes are marked; clearing filters |

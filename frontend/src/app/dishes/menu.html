@@ -1,0 +1,135 @@
+<h2 class="text-4xl">Menu</h2>
+
+<div class="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+  <div role="group" aria-label="Category" class="flex flex-wrap gap-2">
+    @let pill =
+      'min-h-11 cursor-pointer rounded-full border border-field bg-surface px-4 font-medium transition-colors hover:bg-sage-light aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-white';
+    <button
+      type="button"
+      [class]="pill"
+      [attr.aria-pressed]="!category()"
+      (click)="filter({ category: null })"
+    >
+      All
+    </button>
+    @for (option of categories; track option.value) {
+      <button
+        type="button"
+        [class]="pill"
+        [attr.aria-pressed]="option.value === category()"
+        (click)="filter({ category: option.value })"
+      >
+        {{ option.plural }}
+      </button>
+    }
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <label
+      class="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control border border-field bg-surface px-4 font-medium transition-colors has-checked:border-forest has-checked:bg-sage"
+    >
+      <input
+        #availableBox
+        type="checkbox"
+        class="size-5 accent-forest"
+        [checked]="availableOnly()"
+        (change)="filter({ available: availableBox.checked || null })"
+      />
+      Available only
+    </label>
+    <select
+      #priceBox
+      aria-label="Maximum price"
+      class="field w-auto"
+      (change)="filter({ maxPrice: priceBox.value || null })"
+    >
+      <option value="" [selected]="!maxPrice()">Any price</option>
+      @for (limit of priceLimits; track limit) {
+        <option [value]="limit" [selected]="limit === maxPrice()">
+          Up to {{ limit | rupees }}
+        </option>
+      }
+    </select>
+    <select
+      #sortBox
+      aria-label="Sort"
+      class="field w-auto"
+      (change)="filter({ sort: sortBox.value })"
+    >
+      @for (option of sortOptions; track option.value) {
+        <option [value]="option.value" [selected]="option === selectedSort()">
+          {{ option.label }}
+        </option>
+      }
+    </select>
+  </div>
+</div>
+
+<div class="mt-6">
+  @if (menu.error(); as error) {
+    <app-load-error [error]="error" (retry)="menu.reload()" />
+  } @else if (menu.hasValue()) {
+    @let result = menu.value();
+
+    <p class="sr-only" role="status">{{ result.totalCount }} dishes</p>
+
+    @if (result.items.length > 0) {
+      <ul class="card grid gap-x-16 gap-y-9 px-6 py-9 sm:px-10 sm:py-12 lg:grid-cols-2">
+        @for (dish of result.items; track dish.id) {
+          <li>
+            <div class="flex items-baseline gap-3" [class.opacity-60]="!dish.isAvailable">
+              <h3 class="min-w-0 text-xl wrap-break-word">{{ dish.name }}</h3>
+              <!-- The dotted line of a printed menu -->
+              <span
+                class="min-w-4 flex-1 border-b-2 border-dotted border-gold"
+                aria-hidden="true"
+              ></span>
+              <span class="text-lg font-semibold">{{ dish.price | rupees }}</span>
+            </div>
+            @if (dish.description) {
+              <p class="mt-1 max-w-md wrap-break-word text-muted">{{ dish.description }}</p>
+            }
+            <p class="mt-2 flex flex-wrap gap-2">
+              <span class="badge bg-sage-light text-forest-dark">{{
+                categoryLabel(dish.category)
+              }}</span>
+              @if (!dish.isAvailable) {
+                <span class="badge bg-line text-ink">Unavailable right now</span>
+              }
+            </p>
+          </li>
+        }
+      </ul>
+      <app-pagination
+        [page]="result.page"
+        [totalPages]="result.totalPages"
+        (pageChange)="goToPage($event)"
+      />
+    } @else {
+      <div class="card px-6 py-16 text-center">
+        @if (result.totalCount > 0) {
+          <h3 class="text-2xl">Nothing on this page</h3>
+          <p class="mt-2 text-muted">It is past the end of the menu.</p>
+          <button type="button" class="btn btn-outline mt-6" (click)="goToPage(1)">
+            Go to the first page
+          </button>
+        } @else if (isFiltered()) {
+          <h3 class="text-2xl">No dishes match</h3>
+          <p class="mt-2 text-muted">Try another category or a higher price.</p>
+          <button type="button" class="btn btn-outline mt-6" (click)="clearFilters()">
+            Clear filters
+          </button>
+        } @else {
+          <h3 class="text-2xl">The menu is empty</h3>
+          <p class="mt-2 text-muted">This restaurant has not added any dishes yet.</p>
+        }
+      </div>
+    }
+  } @else {
+    <div
+      class="card h-128 animate-pulse bg-sage-light"
+      role="status"
+      aria-label="Loading menu"
+    ></div>
+  }
+</div>

@@ -1,0 +1,120 @@
+<div class="page max-w-3xl">
+  <a
+    routerLink="/manage"
+    class="mb-6 inline-flex min-h-11 items-center gap-2 font-medium text-forest hover:text-forest-dark"
+  >
+    <svg lucideArrowLeft [size]="18"></svg>Manage restaurants
+  </a>
+
+  @if (restaurant.statusCode() === 404) {
+    <div class="card px-6 py-16 text-center">
+      <h1 class="text-3xl">Restaurant not found</h1>
+      <p class="mt-2 text-muted">The link may be wrong.</p>
+    </div>
+  } @else if (restaurant.error(); as error) {
+    <app-load-error [error]="error" (retry)="restaurant.reload(); menu.reload()" />
+  } @else if (restaurant.hasValue()) {
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="min-w-0">
+        <h1 class="text-4xl wrap-break-word">{{ restaurant.value().name }} menu</h1>
+        <p class="mt-2 text-muted">
+          Switch a dish off when it runs out. Changes never affect orders already placed.
+        </p>
+      </div>
+      @if (editing() !== 'new') {
+        <button type="button" class="btn btn-primary" (click)="open('new')">
+          <svg lucidePlus [size]="18"></svg>Add a dish
+        </button>
+      }
+    </div>
+
+    <div aria-live="polite">
+      @if (message()) {
+        <p class="alert-success mt-6 wrap-break-word">{{ message() }}</p>
+      }
+    </div>
+    @if (saveError()) {
+      <p role="alert" class="alert-error mt-6">{{ saveError() }}</p>
+    }
+
+    @if (editing() === 'new') {
+      <div class="card mt-8 p-6 sm:p-8">
+        <app-dish-form
+          [restaurantId]="id()"
+          (saved)="saved($event)"
+          (cancelled)="editing.set(null)"
+        />
+      </div>
+    }
+
+    <div class="mt-8">
+      @if (menu.error(); as error) {
+        <app-load-error [error]="error" (retry)="menu.reload()" />
+      } @else if (menu.hasValue()) {
+        <ul class="card divide-y divide-line">
+          @for (dish of rows(); track dish.id) {
+            @if (editing() === dish.id) {
+              <li class="p-6 sm:p-8">
+                <app-dish-form
+                  [restaurantId]="id()"
+                  [dish]="dish"
+                  (saved)="saved($event)"
+                  (cancelled)="editing.set(null)"
+                />
+              </li>
+            } @else {
+              <li
+                class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 sm:flex-nowrap sm:px-6"
+              >
+                <div class="w-full min-w-0 sm:mr-auto sm:w-auto">
+                  <h2 class="text-xl wrap-break-word">{{ dish.name }}</h2>
+                  <p class="text-sm text-muted">
+                    {{ dish.price | rupees }}, {{ categoryLabel(dish.category) }}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline mr-auto sm:mr-0"
+                  [attr.aria-label]="'Edit ' + dish.name"
+                  (click)="open(dish.id)"
+                >
+                  Edit
+                </button>
+                <app-switch
+                  class="sm:flex sm:w-40 sm:justify-end"
+                  [on]="dish.isAvailable"
+                  [label]="dish.name + ' is available'"
+                  onText="Available"
+                  offText="Unavailable"
+                  [disabled]="savingId() !== null"
+                  (toggled)="toggle(dish)"
+                />
+              </li>
+            }
+          } @empty {
+            <li class="px-6 py-14 text-center text-muted">
+              There are no dishes yet. Add the first one.
+            </li>
+          }
+        </ul>
+        <app-pagination
+          [page]="page()"
+          [totalPages]="menu.value().totalPages"
+          (pageChange)="goToPage($event)"
+        />
+      } @else {
+        <div
+          class="card h-128 animate-pulse bg-sage-light"
+          role="status"
+          aria-label="Loading menu"
+        ></div>
+      }
+    </div>
+  } @else {
+    <div
+      class="card h-128 animate-pulse bg-sage-light"
+      role="status"
+      aria-label="Loading restaurant"
+    ></div>
+  }
+</div>

@@ -1,0 +1,82 @@
+<form class="space-y-5" novalidate [formGroup]="form" (ngSubmit)="save()">
+  <h2 class="text-2xl">{{ dish() ? 'Edit ' + dish()!.name : 'Add a dish' }}</h2>
+
+  @if (saveError()) {
+    <p role="alert" class="alert-error">{{ saveError() }}</p>
+  }
+
+  <div>
+    <label for="dish-name" class="field-label">Name</label>
+    <input
+      #nameBox
+      id="dish-name"
+      class="field"
+      formControlName="name"
+      autocomplete="off"
+      aria-describedby="dish-name-error"
+      [attr.aria-invalid]="!!problem('name')"
+    />
+    <p id="dish-name-error" class="field-error" [hidden]="!problem('name')">
+      {{ problem('name') }}
+    </p>
+  </div>
+
+  <div>
+    <label for="dish-description" class="field-label">Description (optional)</label>
+    <textarea
+      id="dish-description"
+      class="field"
+      rows="2"
+      formControlName="description"
+      aria-describedby="dish-description-error"
+      [attr.aria-invalid]="!!problem('description')"
+    ></textarea>
+    <p id="dish-description-error" class="field-error" [hidden]="!problem('description')">
+      {{ problem('description') }}
+    </p>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <label for="dish-price" class="field-label">Price in rupees</label>
+      <input
+        id="dish-price"
+        type="number"
+        step="0.01"
+        min="0"
+        class="field"
+        formControlName="price"
+        aria-describedby="dish-price-error"
+        [attr.aria-invalid]="!!problem('price')"
+      />
+      <p id="dish-price-error" class="field-error" [hidden]="!problem('price')">
+        {{ problem('price') }}
+      </p>
+    </div>
+    <div>
+      <label for="dish-category" class="field-label">Category</label>
+      <select
+        id="dish-category"
+        class="field"
+        formControlName="category"
+        aria-describedby="dish-category-error"
+        [attr.aria-invalid]="!!problem('category')"
+      >
+        <option value="" disabled>Choose one</option>
+        @for (option of categories; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+      <p id="dish-category-error" class="field-error" [hidden]="!problem('category')">
+        {{ problem('category') }}
+      </p>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap gap-3">
+    <button class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : dish() ? 'Save changes' : 'Add dish' }}
+    </button>
+    <button type="button" class="btn btn-outline" (click)="cancelled.emit()">Cancel</button>
+  </div>
+</form>

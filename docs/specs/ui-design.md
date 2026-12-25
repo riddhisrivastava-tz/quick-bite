@@ -33,6 +33,7 @@ Playfair Display for headings, Inter for everything else. Buttons and navigation
 ## Shape and movement
 
 - Restaurant cards: 16px corners, filled with the restaurant's colour, photo set inside, a small lift on hover
+- Menu: set like a printed menu, with a dotted gold line from each dish to its price
 - Other cards: white, 16px corners, thin border, soft shadow
 - Home page: one very large bowl, cut to its rim, on forest green. Nothing else competes with it
 - Buttons and inputs: 10px corners, at least 44px tall
@@ -45,7 +46,7 @@ Playfair Display for headings, Inter for everything else. Buttons and navigation
 |---|---|
 | `btn` with `btn-primary`, `btn-secondary`, `btn-outline` or `btn-danger` | `styles.css` |
 | `card`, `field`, `field-label`, `field-error`, `badge`, `alert-error`, `alert-success`, `page` | `styles.css` |
-| Open badge, page buttons, load error, not found | `frontend/src/app/shared` |
+| Open badge, on/off switch, rupee amounts, page buttons, load error, not found | `frontend/src/app/shared` |
 
 ## Photos
 

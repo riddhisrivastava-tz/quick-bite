@@ -28,28 +28,22 @@
                 }}</a>
               </h2>
               <p class="text-sm wrap-break-word text-muted">{{ restaurant.city }}</p>
+              <a
+                [routerLink]="['/manage/restaurants', restaurant.id]"
+                class="text-link mt-1 inline-block py-1 text-sm"
+                [attr.aria-label]="'Edit the menu of ' + restaurant.name"
+                >Edit menu</a
+              >
             </div>
 
-            <button
-              type="button"
-              role="switch"
-              class="group flex min-h-11 shrink-0 cursor-pointer items-center gap-3 rounded-control px-2 disabled:opacity-50"
-              [attr.aria-checked]="restaurant.isOpen"
-              [attr.aria-label]="restaurant.name + ' takes orders'"
+            <app-switch
+              [on]="restaurant.isOpen"
+              [label]="restaurant.name + ' takes orders'"
+              onText="Open"
+              offText="Closed"
               [disabled]="savingId() !== null"
-              (click)="toggle(restaurant)"
-            >
-              <span class="w-14 text-right text-sm font-medium">{{
-                restaurant.isOpen ? 'Open' : 'Closed'
-              }}</span>
-              <span
-                class="h-7 w-12 rounded-full bg-field p-1 transition-colors group-aria-checked:bg-forest"
-              >
-                <span
-                  class="block size-5 rounded-full bg-white transition-transform group-aria-checked:translate-x-5"
-                ></span>
-              </span>
-            </button>
+              (toggled)="toggle(restaurant)"
+            />
           </li>
         } @empty {
           <li class="px-6 py-14 text-center">

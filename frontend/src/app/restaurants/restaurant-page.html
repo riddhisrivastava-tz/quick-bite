@@ -20,7 +20,7 @@
       <img
         [src]="look(details.id).photo"
         alt=""
-        class="h-72 w-full rounded-control object-cover md:h-128"
+        class="h-72 w-full rounded-control object-cover md:h-96"
         [class.saturate-50]="!details.isOpen"
       />
 
@@ -58,6 +58,8 @@
         }
       </div>
     </article>
+
+    <app-menu class="mt-14" [restaurantId]="details.id" />
   } @else {
     <div
       class="card h-96 animate-pulse bg-sage-light"

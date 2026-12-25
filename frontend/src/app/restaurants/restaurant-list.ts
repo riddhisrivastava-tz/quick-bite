@@ -51,6 +51,7 @@ export class RestaurantList {
     this.router.navigate([], {
       queryParams: { ...change, page: null },
       queryParamsHandling: 'merge',
+      scroll: 'manual',
     });
   }
 
