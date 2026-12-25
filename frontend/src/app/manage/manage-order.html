@@ -1,0 +1,54 @@
+<div class="page max-w-3xl">
+  <a
+    routerLink="/manage"
+    class="mb-6 inline-flex min-h-11 items-center gap-2 font-medium text-forest hover:text-forest-dark"
+  >
+    <svg lucideArrowLeft [size]="18"></svg>Manage restaurants
+  </a>
+
+  @if (order.statusCode() === 404) {
+    <div class="card px-6 py-16 text-center">
+      <h1 class="text-3xl">Order not found</h1>
+      <p class="mt-2 text-muted">Check the order number and try again.</p>
+    </div>
+  } @else if (order.error(); as error) {
+    <app-load-error [error]="error" (retry)="order.reload()" />
+  } @else if (order.hasValue()) {
+    @let details = order.value();
+
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <h1 class="text-4xl sm:text-5xl">Order {{ details.id }}</h1>
+      <app-status-badge [status]="details.status" />
+    </div>
+    <p class="mt-3 text-muted">
+      For {{ details.restaurantName }}, from {{ details.customerName }} on
+      {{ details.placedAt | date: "d MMMM y 'at' h:mm a" }}
+    </p>
+
+    <app-order-progress class="mt-8 block" [order]="details" />
+
+    @if (nextSteps[details.status]; as next) {
+      <button
+        type="button"
+        class="btn btn-primary mt-6"
+        [disabled]="saving()"
+        (click)="moveTo(details.id, next.status)"
+      >
+        {{ next.action }}
+      </button>
+    } @else {
+      <p class="mt-6 font-medium">This order is finished. Its status cannot change any more.</p>
+    }
+    @if (saveError()) {
+      <p role="alert" class="alert-error mt-6">{{ saveError() }}</p>
+    }
+
+    <app-receipt class="mt-8 block" [order]="details" />
+  } @else {
+    <div
+      class="card h-128 animate-pulse bg-sage-light"
+      role="status"
+      aria-label="Loading order"
+    ></div>
+  }
+</div>

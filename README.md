@@ -2,7 +2,7 @@
 
 A food ordering platform: customers order from local restaurants, and restaurants fulfil the orders. It has a .NET 10 API and an Angular 21 frontend.
 
-**Status:** US-01 to US-12 are done, in the API and on screen: restaurants, menus, customer sign-up, placing and viewing an order, and order history. Features are added one at a time.
+**Status:** US-01 to US-14 (Sprint 1) are done, in the API and on screen: restaurants, menus, customer sign-up, placing and viewing an order, order history, and moving an order forward or cancelling it. Features are added one at a time.
 
 ## What you need
 

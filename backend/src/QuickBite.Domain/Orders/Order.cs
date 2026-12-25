@@ -43,6 +43,9 @@ public sealed class Order
 
     public DateTimeOffset PlacedAt { get; private set; }
 
+    /// <summary>When the status last changed, or null while the order is still as it was placed.</summary>
+    public DateTimeOffset? StatusChangedAt { get; private set; }
+
     /// <summary>Checks the order, copies each dish's name and price, and works out what to charge.</summary>
     /// <param name="dishes">The dishes that were found for the items. One that is missing does not exist.</param>
     /// <exception cref="BusinessRuleException">The restaurant is closed, or some dishes cannot be ordered.</exception>
@@ -67,6 +70,66 @@ public sealed class Order
         order.Total = order.Subtotal + order.DeliveryFee;
         return order;
     }
+
+    /// <summary>Moves the order one step: Placed, Preparing, OutForDelivery, Delivered.</summary>
+    /// <exception cref="ConflictException">That is not the next step, or the order is finished.</exception>
+    public void MoveTo(OrderStatus next, DateTimeOffset changedAt)
+    {
+        // The API sends cancellations to Cancel. Arriving here means that check was missed, which is a bug.
+        if (next == OrderStatus.Cancelled)
+        {
+            throw new ArgumentException($"Use {nameof(Cancel)} to cancel an order.", nameof(next));
+        }
+
+        OrderStatus? allowed = Status switch
+        {
+            OrderStatus.Placed => OrderStatus.Preparing,
+            OrderStatus.Preparing => OrderStatus.OutForDelivery,
+            OrderStatus.OutForDelivery => OrderStatus.Delivered,
+            _ => null
+        };
+
+        if (allowed is null)
+        {
+            throw new ConflictException($"Order {Id} is already {StatusInWords}, so its status cannot change.");
+        }
+
+        if (next != allowed)
+        {
+            throw new ConflictException($"Order {Id} is {StatusInWords}. Its next status can only be {allowed}.");
+        }
+
+        ChangeStatus(next, changedAt);
+    }
+
+    /// <exception cref="ConflictException">The restaurant has started on the order, or it is finished.</exception>
+    public void Cancel(DateTimeOffset cancelledAt)
+    {
+        if (Status == OrderStatus.Cancelled)
+        {
+            throw new ConflictException($"Order {Id} is already cancelled.");
+        }
+
+        if (Status != OrderStatus.Placed)
+        {
+            throw new ConflictException($"Order {Id} is already {StatusInWords}, so it cannot be cancelled.");
+        }
+
+        ChangeStatus(OrderStatus.Cancelled, cancelledAt);
+    }
+
+    private void ChangeStatus(OrderStatus status, DateTimeOffset changedAt)
+    {
+        Status = status;
+        StatusChangedAt = changedAt;
+    }
+
+    private string StatusInWords => Status switch
+    {
+        OrderStatus.Preparing => "being prepared",
+        OrderStatus.OutForDelivery => "out for delivery",
+        _ => Status.ToString().ToLowerInvariant()
+    };
 
     // The API has already checked these. Failing here means that check was missed, which is a bug.
     private static void RequireValidItems(IReadOnlyCollection<OrderItem> items)

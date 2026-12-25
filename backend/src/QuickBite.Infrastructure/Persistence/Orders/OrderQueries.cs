@@ -13,7 +13,7 @@ public sealed class OrderQueries(QuickBiteDbContext db) : IOrderQueries
          join restaurant in db.Restaurants on order.RestaurantId equals restaurant.Id
          where order.Id == id
          select new OrderDetails(
-             order.Id, order.Status, order.PlacedAt,
+             order.Id, order.Status, order.PlacedAt, order.StatusChangedAt,
              customer.Id, customer.FullName, restaurant.Id, restaurant.Name,
              order.Lines
                  .OrderBy(line => line.Id)

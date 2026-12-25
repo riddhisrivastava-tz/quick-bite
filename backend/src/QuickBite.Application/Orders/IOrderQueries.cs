@@ -21,7 +21,7 @@ public sealed record OrderSummary(
     int Id, int RestaurantId, string RestaurantName, int DishCount, decimal Total, OrderStatus Status, DateTimeOffset PlacedAt);
 
 public sealed record OrderDetails(
-    int Id, OrderStatus Status, DateTimeOffset PlacedAt,
+    int Id, OrderStatus Status, DateTimeOffset PlacedAt, DateTimeOffset? StatusChangedAt,
     int CustomerId, string CustomerName, int RestaurantId, string RestaurantName,
     IReadOnlyList<OrderLineDetails> Lines, decimal Subtotal, decimal DeliveryFee, decimal Total);
 

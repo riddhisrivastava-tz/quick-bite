@@ -100,6 +100,103 @@ public class OrderTests
         Assert.Equal(2_000_000m, order.Total);
     }
 
+    public static TheoryData<OrderStatus, OrderStatus> EveryMove()
+    {
+        var moves = new TheoryData<OrderStatus, OrderStatus>();
+        foreach (var from in Enum.GetValues<OrderStatus>())
+        {
+            foreach (var to in Enum.GetValues<OrderStatus>().Where(to => to != OrderStatus.Cancelled))
+            {
+                moves.Add(from, to);
+            }
+        }
+
+        return moves;
+    }
+
+    // Every pair of statuses, so no change is allowed by accident.
+    [Theory]
+    [MemberData(nameof(EveryMove))]
+    public void MoveTo_OnlyAllowsTheNextStep(OrderStatus from, OrderStatus to)
+    {
+        var order = InStatus(from);
+        var before = order.StatusChangedAt;
+        var allowed = (from, to) is (OrderStatus.Placed, OrderStatus.Preparing)
+            or (OrderStatus.Preparing, OrderStatus.OutForDelivery)
+            or (OrderStatus.OutForDelivery, OrderStatus.Delivered);
+
+        if (allowed)
+        {
+            order.MoveTo(to, Now.AddHours(1));
+            Assert.Equal((to, Now.AddHours(1)), (order.Status, order.StatusChangedAt));
+        }
+        else
+        {
+            Assert.Throws<ConflictException>(() => order.MoveTo(to, Now.AddHours(1)));
+            Assert.Equal((from, before), (order.Status, order.StatusChangedAt));
+        }
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.Placed, OrderStatus.Delivered, "Order 5 is placed. Its next status can only be Preparing.")]
+    [InlineData(OrderStatus.OutForDelivery, OrderStatus.Preparing, "Order 5 is out for delivery. Its next status can only be Delivered.")]
+    [InlineData(OrderStatus.Cancelled, OrderStatus.Preparing, "Order 5 is already cancelled, so its status cannot change.")]
+    public void MoveTo_Refused_SaysWhatIsPossible(OrderStatus from, OrderStatus to, string message)
+    {
+        Assert.Equal(message, Assert.Throws<ConflictException>(() => InStatus(from).MoveTo(to, Now)).Message);
+    }
+
+    [Fact]
+    public void MoveTo_Cancelled_IsABug()
+    {
+        Assert.Throws<ArgumentException>(() => InStatus(OrderStatus.Placed).MoveTo(OrderStatus.Cancelled, Now));
+    }
+
+    [Fact]
+    public void Cancel_WhilePlaced_CancelsAndRecordsWhen()
+    {
+        var order = InStatus(OrderStatus.Placed);
+        Assert.Null(order.StatusChangedAt);
+
+        order.Cancel(Now.AddMinutes(2));
+
+        Assert.Equal((OrderStatus.Cancelled, Now.AddMinutes(2)), (order.Status, order.StatusChangedAt));
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.Preparing, "Order 5 is already being prepared, so it cannot be cancelled.")]
+    [InlineData(OrderStatus.OutForDelivery, "Order 5 is already out for delivery, so it cannot be cancelled.")]
+    [InlineData(OrderStatus.Delivered, "Order 5 is already delivered, so it cannot be cancelled.")]
+    [InlineData(OrderStatus.Cancelled, "Order 5 is already cancelled.")]
+    public void Cancel_AnyLater_IsRefusedSayingWhy(OrderStatus from, string message)
+    {
+        var order = InStatus(from);
+
+        var refusal = Assert.Throws<ConflictException>(() => order.Cancel(Now.AddHours(1)));
+
+        Assert.Equal(message, refusal.Message);
+        Assert.Equal(from, order.Status);
+    }
+
+    /// <summary>Order 5, brought to a status the same way a real order gets there.</summary>
+    private Order InStatus(OrderStatus status)
+    {
+        var order = WithId(Place([new(1, 1)], CreateDish(1, "Dal", 100m)), 5);
+
+        if (status == OrderStatus.Cancelled)
+        {
+            order.Cancel(Now);
+            return order;
+        }
+
+        while (order.Status != status)
+        {
+            order.MoveTo(order.Status + 1, Now);
+        }
+
+        return order;
+    }
+
     private Order Place(OrderItem[] items, params Dish[] dishes) =>
         Order.Place(customerId: 7, _restaurant, items, dishes, Delivery, Now);
 

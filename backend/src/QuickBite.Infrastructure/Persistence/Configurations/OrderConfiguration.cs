@@ -16,6 +16,10 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>, IEntit
         builder.Property(o => o.DeliveryFee).HasPrecision(10, 2);
         builder.Property(o => o.Total).HasPrecision(10, 2);
 
+        // PostgreSQL gives a row a new xmin each time it is updated. EF Core only saves if it is still the
+        // one it read, so a cancel and a "start preparing" at the same moment cannot both succeed.
+        builder.Property<uint>("Version").IsRowVersion();
+
         // Restrict: the database refuses to delete a customer or restaurant that has orders.
         builder.HasOne<Customer>().WithMany().HasForeignKey(o => o.CustomerId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Restaurant>().WithMany().HasForeignKey(o => o.RestaurantId).OnDelete(DeleteBehavior.Restrict);

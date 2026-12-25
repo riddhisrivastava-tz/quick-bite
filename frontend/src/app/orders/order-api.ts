@@ -24,6 +24,8 @@ export interface Order {
   id: number;
   status: OrderStatus;
   placedAt: string;
+  /** Null while the order is still as it was placed. */
+  statusChangedAt: string | null;
   customerId: number;
   customerName: string;
   restaurantId: number;
@@ -39,6 +41,9 @@ export interface Order {
   deliveryFee: number;
   total: number;
 }
+
+/** What the API answers when a status changes. */
+export type OrderStatusChange = Pick<Order, 'id' | 'status' | 'statusChangedAt'>;
 
 /** One line of the order history. */
 export interface OrderSummary {
@@ -88,6 +93,16 @@ export class OrderApi {
             params: { ...(status ? { status } : {}), page, pageSize },
           };
     });
+  }
+
+  /** US-13 */
+  moveTo(id: number, status: OrderStatus) {
+    return this.http.put<OrderStatusChange>(`/api/orders/${id}/status`, { status });
+  }
+
+  /** US-14 */
+  cancel(id: number) {
+    return this.http.post<OrderStatusChange>(`/api/orders/${id}/cancel`, null);
   }
 
   /** The customer's newest order, or undefined if there is none. Fails if the customer does not exist. */

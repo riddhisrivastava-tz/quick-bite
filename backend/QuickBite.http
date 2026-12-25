@@ -230,3 +230,68 @@ GET {{host}}/api/customers/1/orders?status=Lost
 
 ### US-12 Failure: customer does not exist (404)
 GET {{host}}/api/customers/999999/orders
+
+
+################ Order status ################
+# These use orders 1 and 2, both still Placed. If yours have moved on, place two new orders and change the numbers.
+# Send them from top to bottom.
+
+### US-13 Failure: skips a step (409)
+PUT {{host}}/api/orders/1/status
+Content-Type: application/json
+
+{ "status": "Delivered" }
+
+### US-13 Failure: cancelling has its own endpoint (400)
+PUT {{host}}/api/orders/1/status
+Content-Type: application/json
+
+{ "status": "Cancelled" }
+
+### US-13 Start preparing (200)
+PUT {{host}}/api/orders/1/status
+Content-Type: application/json
+
+{ "status": "Preparing" }
+
+### US-14 Failure: the restaurant has already started (409)
+POST {{host}}/api/orders/1/cancel
+
+### US-13 Failure: goes backwards (409)
+PUT {{host}}/api/orders/1/status
+Content-Type: application/json
+
+{ "status": "Placed" }
+
+### US-13 Send out for delivery (200)
+PUT {{host}}/api/orders/1/status
+Content-Type: application/json
+
+{ "status": "OutForDelivery" }
+
+### US-13 Mark as delivered (200)
+PUT {{host}}/api/orders/1/status
+Content-Type: application/json
+
+{ "status": "Delivered" }
+
+### US-13 Failure: a delivered order is final (409)
+PUT {{host}}/api/orders/1/status
+Content-Type: application/json
+
+{ "status": "Preparing" }
+
+### US-14 Cancel an order that is still Placed (200)
+POST {{host}}/api/orders/2/cancel
+
+### US-14 Failure: already cancelled (409)
+POST {{host}}/api/orders/2/cancel
+
+### US-13 Failure: does not exist (404)
+PUT {{host}}/api/orders/999999/status
+Content-Type: application/json
+
+{ "status": "Preparing" }
+
+### US-14 Failure: does not exist (404)
+POST {{host}}/api/orders/999999/cancel

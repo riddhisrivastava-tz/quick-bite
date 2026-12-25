@@ -22,6 +22,8 @@ public static class DependencyInjection
         services.AddScoped<SignUpHandler>();
 
         services.AddScoped<PlaceOrderHandler>();
+        services.AddScoped<MoveOrderHandler>();
+        services.AddScoped<CancelOrderHandler>();
 
         return services;
     }

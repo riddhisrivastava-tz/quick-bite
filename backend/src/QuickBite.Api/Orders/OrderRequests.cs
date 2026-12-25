@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using QuickBite.Api.Validation;
 using QuickBite.Domain.Orders;
 
 namespace QuickBite.Api.Orders;
@@ -26,6 +27,17 @@ public sealed class OrderItemRequest
 
     [Required, Range(1, Order.MaxQuantity)]
     public int? Quantity { get; init; }
+}
+
+public sealed class MoveOrderRequest
+{
+    // Placed is a real status, so asking for it is a step backwards (409) and not a bad request.
+    [Required]
+    [OneOf(nameof(OrderStatus.Placed), nameof(OrderStatus.Preparing), nameof(OrderStatus.OutForDelivery), nameof(OrderStatus.Delivered),
+        ErrorMessage = "Status must be Preparing, OutForDelivery or Delivered. To cancel, use POST /api/orders/{id}/cancel.")]
+    public string? Status { get; init; }
+
+    public OrderStatus ToStatus() => Enum.Parse<OrderStatus>(Status!, ignoreCase: true);
 }
 
 /// <summary>Rejects a list with the same dish twice, or with an empty entry.</summary>

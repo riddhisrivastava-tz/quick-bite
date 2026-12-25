@@ -9,5 +9,6 @@ public sealed class OneOfAttribute(params string[] allowed) : ValidationAttribut
     public override bool IsValid(object? value) =>
         value is null || (value is string text && allowed.Contains(text, StringComparer.OrdinalIgnoreCase));
 
-    public override string FormatErrorMessage(string name) => $"{name} must be one of: {string.Join(", ", allowed)}.";
+    public override string FormatErrorMessage(string name) =>
+        ErrorMessage ?? $"{name} must be one of: {string.Join(", ", allowed)}.";
 }

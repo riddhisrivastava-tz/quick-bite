@@ -43,6 +43,11 @@ export const routes: Routes = [
     loadComponent: () => import('./manage/manage-menu').then((m) => m.ManageMenu),
   },
   {
+    path: 'manage/orders/:id',
+    title: 'Manage order | QuickBite',
+    loadComponent: () => import('./manage/manage-order').then((m) => m.ManageOrder),
+  },
+  {
     path: 'admin/restaurants/new',
     title: 'Add a restaurant | QuickBite',
     loadComponent: () => import('./admin/add-restaurant').then((m) => m.AddRestaurant),

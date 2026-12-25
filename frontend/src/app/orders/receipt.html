@@ -1,0 +1,30 @@
+<section class="card px-5 py-7 sm:px-10 sm:py-10" aria-label="Receipt">
+  <ul class="space-y-5">
+    @for (line of order().lines; track line.dishId) {
+      <li>
+        <div class="flex items-baseline gap-3">
+          <h2 class="min-w-0 text-xl wrap-break-word">{{ line.dishName }}</h2>
+          <span
+            class="min-w-4 flex-1 border-b-2 border-dotted border-gold"
+            aria-hidden="true"
+          ></span>
+          <span class="text-lg font-semibold">{{ line.lineTotal | rupees }}</span>
+        </div>
+        <p class="text-muted">{{ line.quantity }} × {{ line.unitPrice | rupees }}</p>
+      </li>
+    }
+  </ul>
+
+  <dl
+    class="mt-8 grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 border-t border-line pt-6 [&_dd]:text-right"
+  >
+    <dt>Dishes subtotal</dt>
+    <dd>{{ order().subtotal | rupees }}</dd>
+    <dt>Delivery</dt>
+    <dd>{{ order().deliveryFee === 0 ? 'Free' : (order().deliveryFee | rupees) }}</dd>
+    <dt class="mt-2 self-end font-medium">Total</dt>
+    <dd class="mt-2 font-display text-3xl font-semibold text-forest">
+      {{ order().total | rupees }}
+    </dd>
+  </dl>
+</section>
