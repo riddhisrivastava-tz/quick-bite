@@ -18,7 +18,8 @@ public sealed class DishesController(IMenuQueries queries) : ControllerBase
         int restaurantId, DishRequest request, [FromServices] AddDishHandler handler, CancellationToken cancellationToken)
     {
         var dish = await handler.HandleAsync(
-            restaurantId, request.Name, request.Description, request.Price!.Value, request.ToCategory(), cancellationToken);
+            restaurantId, request.Name, request.Description, request.Price!.Value, request.ToCategory(),
+            request.IsVegetarian ?? false, cancellationToken);
 
         // No Location header: no story asks for an endpoint that fetches a single dish.
         return StatusCode(StatusCodes.Status201Created, dish);
@@ -33,7 +34,8 @@ public sealed class DishesController(IMenuQueries queries) : ControllerBase
         int restaurantId, int dishId, DishRequest request, [FromServices] EditDishHandler handler, CancellationToken cancellationToken)
     {
         await handler.HandleAsync(
-            restaurantId, dishId, request.Name, request.Description, request.Price!.Value, request.ToCategory(), cancellationToken);
+            restaurantId, dishId, request.Name, request.Description, request.Price!.Value, request.ToCategory(),
+            request.IsVegetarian, cancellationToken);
         return NoContent();
     }
 

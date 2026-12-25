@@ -25,6 +25,9 @@ public sealed class DishRequest
     [OneOf(nameof(DishCategory.Starter), nameof(DishCategory.MainCourse), nameof(DishCategory.Dessert), nameof(DishCategory.Beverage))]
     public string? Category { get; init; }
 
+    /// <summary>Optional. Left out, a new dish is not vegetarian and an edited dish keeps its label.</summary>
+    public bool? IsVegetarian { get; init; }
+
     public DishCategory ToCategory() => Enum.Parse<DishCategory>(Category!, ignoreCase: true);
 }
 
@@ -45,6 +48,8 @@ public sealed class MenuQuery : PageQuery
 
     public bool AvailableOnly { get; init; }
 
+    public bool VegetarianOnly { get; init; }
+
     [OneOf("name", "price")]
     public string? SortBy { get; init; }
 
@@ -55,6 +60,7 @@ public sealed class MenuQuery : PageQuery
         Category is null ? null : Enum.Parse<DishCategory>(Category, ignoreCase: true),
         MaxPrice,
         AvailableOnly,
+        VegetarianOnly,
         SortBy is null ? DishSortBy.Name : Enum.Parse<DishSortBy>(SortBy, ignoreCase: true),
         SortDirection is null ? Application.Common.SortDirection.Asc : Enum.Parse<SortDirection>(SortDirection, ignoreCase: true),
         Page,

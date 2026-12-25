@@ -4,6 +4,7 @@ import { LucideArrowLeft, LucidePlus } from '@lucide/angular';
 
 import { errorMessage } from '../core/error-message';
 import { categoryLabel, Dish, DishApi } from '../dishes/dish-api';
+import { VegetarianMark } from '../dishes/vegetarian-mark';
 import { RestaurantApi } from '../restaurants/restaurant-api';
 import { LoadError } from '../shared/load-error';
 import { Pagination } from '../shared/pagination';
@@ -23,6 +24,7 @@ import { DishForm } from './dish-form';
     Pagination,
     Rupees,
     Switch,
+    VegetarianMark,
   ],
   templateUrl: './manage-menu.html',
 })

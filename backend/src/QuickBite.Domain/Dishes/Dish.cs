@@ -9,13 +9,14 @@ public sealed class Dish
     public const int MaxDescriptionLength = 500;
     public const decimal MaxPrice = 10_000m;
 
-    private Dish(int restaurantId, string name, string? description, decimal price, DishCategory category)
+    private Dish(int restaurantId, string name, string? description, decimal price, DishCategory category, bool isVegetarian)
     {
         RestaurantId = restaurantId;
         Name = name;
         Description = description;
         Price = price;
         Category = category;
+        IsVegetarian = isVegetarian;
         IsAvailable = true;
     }
 
@@ -34,15 +35,18 @@ public sealed class Dish
 
     public DishCategory Category { get; private set; }
 
+    public bool IsVegetarian { get; private set; }
+
     /// <summary>Whether the dish can be added to a new order.</summary>
     public bool IsAvailable { get; private set; }
 
     /// <summary>Adds a dish to a menu. It can be ordered straight away.</summary>
-    public static Dish Create(int restaurantId, string name, string? description, decimal price, DishCategory category) =>
-        new(restaurantId, CheckName(name), CheckDescription(description), CheckPrice(price), category);
+    public static Dish Create(
+        int restaurantId, string name, string? description, decimal price, DishCategory category, bool isVegetarian) =>
+        new(restaurantId, CheckName(name), CheckDescription(description), CheckPrice(price), category, isVegetarian);
 
     /// <summary>Replaces the dish's details. Availability is changed separately.</summary>
-    public void Edit(string name, string? description, decimal price, DishCategory category)
+    public void Edit(string name, string? description, decimal price, DishCategory category, bool isVegetarian)
     {
         // Check everything first, so a refused edit changes nothing.
         var (newName, newDescription, newPrice) = (CheckName(name), CheckDescription(description), CheckPrice(price));
@@ -51,6 +55,7 @@ public sealed class Dish
         Description = newDescription;
         Price = newPrice;
         Category = category;
+        IsVegetarian = isVegetarian;
     }
 
     public void MakeAvailable() => IsAvailable = true;

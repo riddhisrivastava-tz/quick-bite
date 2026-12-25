@@ -8,7 +8,7 @@ namespace QuickBite.Application.Dishes;
 public sealed class AddDishHandler(IRestaurantRepository restaurants, IDishRepository dishes, IUnitOfWork unitOfWork)
 {
     public async Task<DishDetails> HandleAsync(
-        int restaurantId, string name, string? description, decimal price, DishCategory category,
+        int restaurantId, string name, string? description, decimal price, DishCategory category, bool isVegetarian,
         CancellationToken cancellationToken)
     {
         if (await restaurants.FindAsync(restaurantId, cancellationToken) is null)
@@ -16,11 +16,12 @@ public sealed class AddDishHandler(IRestaurantRepository restaurants, IDishRepos
             throw RestaurantErrors.NotFound(restaurantId);
         }
 
-        var dish = Dish.Create(restaurantId, name, description, price, category);
+        var dish = Dish.Create(restaurantId, name, description, price, category, isVegetarian);
 
         dishes.Add(dish);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new DishDetails(dish.Id, dish.Name, dish.Description, dish.Price, dish.Category, dish.IsAvailable);
+        return new DishDetails(
+            dish.Id, dish.Name, dish.Description, dish.Price, dish.Category, dish.IsVegetarian, dish.IsAvailable);
     }
 }

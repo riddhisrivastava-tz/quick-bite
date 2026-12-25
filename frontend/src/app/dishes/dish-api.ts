@@ -21,6 +21,7 @@ export interface DishInput {
   description: string | null;
   price: number;
   category: DishCategory;
+  isVegetarian: boolean;
 }
 
 export interface Dish extends DishInput {
@@ -32,6 +33,7 @@ export interface MenuSearch {
   category?: DishCategory;
   maxPrice?: number;
   availableOnly?: boolean;
+  vegetarianOnly?: boolean;
   sortBy?: 'name' | 'price';
   sortDirection?: 'asc' | 'desc';
   page: number;
@@ -49,6 +51,7 @@ export class DishApi {
         category,
         maxPrice,
         availableOnly,
+        vegetarianOnly,
         sortBy = 'name',
         sortDirection = 'asc',
         page,
@@ -60,6 +63,7 @@ export class DishApi {
           ...(category ? { category } : {}),
           ...(maxPrice ? { maxPrice } : {}),
           ...(availableOnly ? { availableOnly } : {}),
+          ...(vegetarianOnly ? { vegetarianOnly } : {}),
           sortBy,
           sortDirection,
           page,

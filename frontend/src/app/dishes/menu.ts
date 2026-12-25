@@ -9,6 +9,7 @@ import { LoadError } from '../shared/load-error';
 import { Pagination } from '../shared/pagination';
 import { Rupees } from '../shared/rupees';
 import { categoryLabel, Dish, DishApi, dishCategories } from './dish-api';
+import { VegetarianMark } from './vegetarian-mark';
 
 const sortOptions = [
   { value: 'name-asc', label: 'Name, A to Z', sortBy: 'name', sortDirection: 'asc' },
@@ -21,13 +22,14 @@ interface FilterChange {
   category?: string | null;
   maxPrice?: string | null;
   available?: true | null;
+  vegetarian?: true | null;
   sort?: string | null;
 }
 
-/** US-08, with buttons to fill the basket for US-10. The filters live in the URL: ?category=Dessert&maxPrice=200&available=true&sort=price-asc&page=2 */
+/** US-08 and US-15, with buttons to fill the basket for US-10. The filters live in the URL: ?category=Dessert&maxPrice=200&available=true&vegetarian=true&sort=price-asc&page=2 */
 @Component({
   selector: 'app-menu',
-  imports: [RouterLink, LucidePlus, LoadError, Pagination, QuantityStepper, Rupees],
+  imports: [RouterLink, LucidePlus, LoadError, Pagination, QuantityStepper, Rupees, VegetarianMark],
   templateUrl: './menu.html',
   host: { class: 'block scroll-mt-6' },
 })
@@ -56,17 +58,19 @@ export class Menu {
     this.priceLimits.find((limit) => limit === Number(this.url().get('maxPrice'))),
   );
   protected readonly availableOnly = computed(() => this.url().get('available') === 'true');
+  protected readonly vegetarianOnly = computed(() => this.url().get('vegetarian') === 'true');
   protected readonly selectedSort = computed(
     () => sortOptions.find((option) => option.value === this.url().get('sort')) ?? sortOptions[0],
   );
   protected readonly isFiltered = computed(
-    () => !!this.category() || !!this.maxPrice() || this.availableOnly(),
+    () => !!this.category() || !!this.maxPrice() || this.availableOnly() || this.vegetarianOnly(),
   );
 
   protected readonly menu = inject(DishApi).menu(this.restaurantId, () => ({
     category: this.category(),
     maxPrice: this.maxPrice(),
     availableOnly: this.availableOnly(),
+    vegetarianOnly: this.vegetarianOnly(),
     sortBy: this.selectedSort().sortBy,
     sortDirection: this.selectedSort().sortDirection,
     page: Math.max(1, Math.trunc(Number(this.url().get('page'))) || 1),
@@ -79,7 +83,7 @@ export class Menu {
   }
 
   protected clearFilters() {
-    this.filter({ category: null, maxPrice: null, available: null });
+    this.filter({ category: null, maxPrice: null, available: null, vegetarian: null });
   }
 
   protected add(dish: Dish) {

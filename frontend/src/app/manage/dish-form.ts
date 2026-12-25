@@ -60,6 +60,7 @@ export class DishForm implements OnInit {
       nonNullable: true,
       validators: Validators.required,
     }),
+    isVegetarian: new FormControl(false, { nonNullable: true }),
   });
   protected readonly saving = signal(false);
   protected readonly saveError = signal('');
@@ -76,6 +77,7 @@ export class DishForm implements OnInit {
         description: dish.description ?? '',
         price: dish.price,
         category: dish.category,
+        isVegetarian: dish.isVegetarian,
       });
     }
   }
@@ -109,12 +111,13 @@ export class DishForm implements OnInit {
       return;
     }
 
-    const { name, description, price, category } = this.form.getRawValue();
+    const { name, description, price, category, isVegetarian } = this.form.getRawValue();
     const input: DishInput = {
       name: name.trim(),
       description: description.trim() || null,
       price: price!,
       category: category as DishCategory,
+      isVegetarian,
     };
     const dish = this.dish();
     const request: Observable<unknown> = dish

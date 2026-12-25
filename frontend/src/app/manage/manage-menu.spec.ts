@@ -12,6 +12,7 @@ const dal: Dish = {
   description: 'Yellow lentils',
   price: 180,
   category: 'MainCourse',
+  isVegetarian: true,
   isAvailable: true,
 };
 
@@ -67,6 +68,7 @@ describe('ManageMenu', () => {
   it('adds a dish and loads the menu again', async () => {
     await click('Add a dish');
     fill({ name: ' Kheer ', price: '99.5', category: 'Dessert' });
+    page.querySelector<HTMLInputElement>('#dish-vegetarian')!.click();
     await click('Add dish');
 
     const request = http.expectOne({ method: 'POST', url: '/api/restaurants/1/dishes' });
@@ -75,6 +77,7 @@ describe('ManageMenu', () => {
       description: null,
       price: 99.5,
       category: 'Dessert',
+      isVegetarian: true,
     });
     request.flush({ ...dal, id: 5, name: 'Kheer' });
     await answerMenu([dal, { ...dal, id: 5, name: 'Kheer' }]);
@@ -97,6 +100,7 @@ describe('ManageMenu', () => {
       description: 'Yellow lentils',
       price: 200,
       category: 'MainCourse',
+      isVegetarian: true,
     });
     request.flush(null);
     await answerMenu([{ ...dal, price: 200 }]);

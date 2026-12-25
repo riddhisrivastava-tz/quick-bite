@@ -72,11 +72,11 @@ public static class SampleData
     }
 
     private sealed record SampleDish(
-        string Name, decimal Price, DishCategory Category, string? Description = null, bool IsAvailable = true)
+        string Name, decimal Price, DishCategory Category, string? Description = null, bool IsAvailable = true, bool IsVegetarian = true)
     {
         public Dish ToDish(int restaurantId)
         {
-            var dish = Dish.Create(restaurantId, Name, Description, Price, Category);
+            var dish = Dish.Create(restaurantId, Name, Description, Price, Category, IsVegetarian);
             if (!IsAvailable)
             {
                 dish.MakeUnavailable();
@@ -111,9 +111,9 @@ public static class SampleData
         ]),
         ("Biryani House",
         [
-            new("Chicken 65", 260m, Starter, "Fried chicken with curry leaves and chilli"),
-            new("Hyderabadi Chicken Biryani", 340m, MainCourse, "Slow cooked in a sealed pot, with raita and salan"),
-            new("Mutton Biryani", 449.50m, MainCourse, "Tender mutton with aged basmati"),
+            new("Chicken 65", 260m, Starter, "Fried chicken with curry leaves and chilli", IsVegetarian: false),
+            new("Hyderabadi Chicken Biryani", 340m, MainCourse, "Slow cooked in a sealed pot, with raita and salan", IsVegetarian: false),
+            new("Mutton Biryani", 449.50m, MainCourse, "Tender mutton with aged basmati", IsVegetarian: false),
             new("Vegetable Biryani", 260m, MainCourse),
             new("Mirchi ka Salan", 120m, MainCourse, "Green chillies in peanut and sesame gravy", IsAvailable: false),
             new("Double ka Meetha", 130m, Dessert, "Bread pudding with saffron milk"),
@@ -122,8 +122,8 @@ public static class SampleData
         ("Punjabi Tadka",
         [
             new("Amritsari Kulcha", 150m, Starter, "Stuffed bread with chole"),
-            new("Tandoori Chicken", 380m, Starter, "Half chicken from the clay oven"),
-            new("Butter Chicken", 390m, MainCourse, "Tandoori chicken in a creamy tomato sauce"),
+            new("Tandoori Chicken", 380m, Starter, "Half chicken from the clay oven", IsVegetarian: false),
+            new("Butter Chicken", 390m, MainCourse, "Tandoori chicken in a creamy tomato sauce", IsVegetarian: false),
             new("Sarson da Saag", 270m, MainCourse, "Mustard greens with maize roti", IsAvailable: false),
             new("Rajma Chawal", 210m, MainCourse, "Kidney beans with steamed rice"),
             new("Phirni", 105m, Dessert, "Ground rice pudding set in clay"),
@@ -131,21 +131,21 @@ public static class SampleData
         ]),
         ("Coastal Kitchen",
         [
-            new("Prawn Koliwada", 360m, Starter, "Crisp fried prawns from the Mumbai docks"),
-            new("Tandoori Pomfret", 599m, Starter, "Whole fish, chargrilled", IsAvailable: false),
-            new("Goan Fish Curry", 420m, MainCourse, "Kingfish in coconut and kokum"),
-            new("Malabar Prawn Curry", 460m, MainCourse),
+            new("Prawn Koliwada", 360m, Starter, "Crisp fried prawns from the Mumbai docks", IsVegetarian: false),
+            new("Tandoori Pomfret", 599m, Starter, "Whole fish, chargrilled", IsAvailable: false, IsVegetarian: false),
+            new("Goan Fish Curry", 420m, MainCourse, "Kingfish in coconut and kokum", IsVegetarian: false),
+            new("Malabar Prawn Curry", 460m, MainCourse, IsVegetarian: false),
             new("Neer Dosa", 90m, MainCourse, "Four soft rice crepes"),
-            new("Bebinca", 180m, Dessert, "Layered Goan coconut cake"),
+            new("Bebinca", 180m, Dessert, "Layered Goan coconut cake", IsVegetarian: false),
             new("Sol Kadhi", 85m, Beverage, "Kokum and coconut milk")
         ]),
         ("Midnight Rolls",
         [
             new("Masala Fries", 120m, Starter),
             new("Paneer Kathi Roll", 170m, MainCourse, "Flaky paratha with spiced paneer and onions"),
-            new("Double Egg Roll", 130m, MainCourse),
-            new("Chicken Seekh Roll", 210m, MainCourse, "Seekh kebab with green chutney"),
-            new("Choco Lava Cake", 125m, Dessert, "With a melting centre"),
+            new("Double Egg Roll", 130m, MainCourse, IsVegetarian: false),
+            new("Chicken Seekh Roll", 210m, MainCourse, "Seekh kebab with green chutney", IsVegetarian: false),
+            new("Choco Lava Cake", 125m, Dessert, "With a melting centre", IsVegetarian: false),
             new("Cold Coffee", 110m, Beverage, IsAvailable: false)
         ])
     ];

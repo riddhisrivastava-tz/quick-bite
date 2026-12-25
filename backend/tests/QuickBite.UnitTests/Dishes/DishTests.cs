@@ -5,7 +5,7 @@ namespace QuickBite.UnitTests.Dishes;
 public class DishTests
 {
     private static Dish Create(string name = "Paneer Tikka", string? description = null, decimal price = 250m) =>
-        Dish.Create(restaurantId: 1, name, description, price, DishCategory.Starter);
+        Dish.Create(restaurantId: 1, name, description, price, DishCategory.Starter, isVegetarian: true);
 
     [Fact]
     public void Create_StartsAvailable_AndTrimsText()
@@ -13,6 +13,7 @@ public class DishTests
         var dish = Create("  Paneer Tikka ", "  Smoky  ");
 
         Assert.True(dish.IsAvailable);
+        Assert.True(dish.IsVegetarian);
         Assert.Equal((1, "Paneer Tikka", "Smoky", 250m, DishCategory.Starter),
             (dish.RestaurantId, dish.Name, dish.Description, dish.Price, dish.Category));
     }
@@ -55,10 +56,11 @@ public class DishTests
         var dish = Create();
         dish.MakeUnavailable();
 
-        dish.Edit("Mango Lassi", "Chilled", 120.50m, DishCategory.Beverage);
+        dish.Edit("Mango Lassi", "Chilled", 120.50m, DishCategory.Beverage, isVegetarian: false);
 
         Assert.Equal(("Mango Lassi", "Chilled", 120.50m, DishCategory.Beverage),
             (dish.Name, dish.Description, dish.Price, dish.Category));
+        Assert.False(dish.IsVegetarian);
         Assert.False(dish.IsAvailable);
     }
 
@@ -67,7 +69,7 @@ public class DishTests
     {
         var dish = Create();
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => dish.Edit("New name", null, 0m, DishCategory.Dessert));
+        Assert.Throws<ArgumentOutOfRangeException>(() => dish.Edit("New name", null, 0m, DishCategory.Dessert, false));
 
         Assert.Equal("Paneer Tikka", dish.Name);
     }

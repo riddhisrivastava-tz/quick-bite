@@ -33,8 +33,13 @@ public sealed class MenuQueries(QuickBiteDbContext db) : IMenuQueries
             query = query.Where(d => d.IsAvailable);
         }
 
+        if (search.VegetarianOnly)
+        {
+            query = query.Where(d => d.IsVegetarian);
+        }
+
         return await Sort(query, search.SortBy, search.SortDirection)
-            .Select(d => new DishDetails(d.Id, d.Name, d.Description, d.Price, d.Category, d.IsAvailable))
+            .Select(d => new DishDetails(d.Id, d.Name, d.Description, d.Price, d.Category, d.IsVegetarian, d.IsAvailable))
             .ToPagedResultAsync(search.Page, search.PageSize, cancellationToken);
     }
 

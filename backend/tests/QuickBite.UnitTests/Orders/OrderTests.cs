@@ -44,7 +44,7 @@ public class OrderTests
         var dish = CreateDish(1, "Dal", 100m);
         var order = Place([new(1, 1)], dish);
 
-        dish.Edit("Dal Makhani", null, 300m, DishCategory.MainCourse);
+        dish.Edit("Dal Makhani", null, 300m, DishCategory.MainCourse, isVegetarian: true);
 
         Assert.Equal(("Dal", 100m, 140m), (order.Lines[0].DishName, order.Lines[0].UnitPrice, order.Total));
     }
@@ -201,7 +201,7 @@ public class OrderTests
         Order.Place(customerId: 7, _restaurant, items, dishes, Delivery, Now);
 
     private static Dish CreateDish(int id, string name, decimal price, int restaurantId = 1) =>
-        WithId(Dish.Create(restaurantId, name, null, price, DishCategory.MainCourse), id);
+        WithId(Dish.Create(restaurantId, name, null, price, DishCategory.MainCourse, isVegetarian: true), id);
 
     // Normally the database gives the Id.
     private static T WithId<T>(T entity, int id)

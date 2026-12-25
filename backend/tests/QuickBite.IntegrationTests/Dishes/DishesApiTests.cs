@@ -36,7 +36,7 @@ public class DishesApiTests(QuickBiteApiFactory api) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.Contains("\"category\":\"Starter\"", await response.Content.ReadAsStringAsync());
         var dish = await response.Content.ReadFromJsonAsync<DishDetails>(Json);
-        Assert.Equal(new DishDetails(dish!.Id, "Paneer Tikka", "Smoky", 249.50m, DishCategory.Starter, true), dish);
+        Assert.Equal(new DishDetails(dish!.Id, "Paneer Tikka", "Smoky", 249.50m, DishCategory.Starter, false, true), dish);
         Assert.Equal([dish], (await MenuAsync()).Items);
     }
 
@@ -101,7 +101,7 @@ public class DishesApiTests(QuickBiteApiFactory api) : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(
-            [new DishDetails(dish.Id, "Dal Makhani", null, 320.75m, DishCategory.MainCourse, false)],
+            [new DishDetails(dish.Id, "Dal Makhani", null, 320.75m, DishCategory.MainCourse, false, false)],
             (await MenuAsync()).Items);
     }
 
@@ -200,6 +200,7 @@ public class DishesApiTests(QuickBiteApiFactory api) : IAsyncLifetime
     [InlineData("maxPrice=-1", "MaxPrice")]
     [InlineData("maxPrice=cheap", "MaxPrice")]
     [InlineData("availableOnly=maybe", "AvailableOnly")]
+    [InlineData("vegetarianOnly=maybe", "VegetarianOnly")]
     [InlineData("pageSize=51", "PageSize")]
     public async Task Menu_UnsupportedOption_Returns400NamingIt(string query, string field)
     {
@@ -210,6 +211,39 @@ public class DishesApiTests(QuickBiteApiFactory api) : IAsyncLifetime
     public async Task Menu_UnknownRestaurant_Returns404()
     {
         await AssertNotFoundAsync(await _client.GetAsync("/api/restaurants/999999/dishes"));
+    }
+
+    // ---- US-15 Vegetarian dishes
+
+    [Fact]
+    public async Task Vegetarian_IsShownOnTheMenu_AndCanBeFilteredTogetherWithOtherFilters()
+    {
+        await PostAsync(new { name = "Dal", price = 100m, category = "MainCourse", isVegetarian = true });
+        await PostAsync(new { name = "Lassi", price = 90m, category = "Beverage", isVegetarian = true });
+        await PostAsync(new { name = "Biryani", price = 340m, category = "MainCourse", isVegetarian = false });
+        await AddDishAsync("Not labelled");
+
+        Assert.Equal(
+            [("Biryani", false), ("Dal", true), ("Lassi", true), ("Not labelled", false)],
+            (await MenuAsync()).Items.Select(d => (d.Name, d.IsVegetarian)));
+        var vegetarian = await MenuAsync("vegetarianOnly=true");
+        Assert.Equal(["Dal", "Lassi"], vegetarian.Items.Select(d => d.Name));
+        Assert.Equal(2, vegetarian.TotalCount);
+        Assert.Equal(["Dal"], (await MenuAsync("vegetarianOnly=true&category=MainCourse")).Items.Select(d => d.Name));
+    }
+
+    [Fact]
+    public async Task Edit_ChangesTheVegetarianLabel_ButKeepsItWhenLeftOut()
+    {
+        var dish = await AddDishAsync("Dal");
+
+        await PutAsync(dish.Id, new { name = "Dal", price = 100m, category = "MainCourse", isVegetarian = true });
+        await PutAsync(dish.Id, new { name = "Dal", price = 120m, category = "MainCourse" });
+        var afterPriceChange = Assert.Single((await MenuAsync()).Items);
+        await PutAsync(dish.Id, new { name = "Dal", price = 120m, category = "MainCourse", isVegetarian = false });
+
+        Assert.Equal((120m, true), (afterPriceChange.Price, afterPriceChange.IsVegetarian));
+        Assert.False(Assert.Single((await MenuAsync()).Items).IsVegetarian);
     }
 
     // ---- helpers

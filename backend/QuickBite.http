@@ -295,3 +295,26 @@ Content-Type: application/json
 
 ### US-14 Failure: does not exist (404)
 POST {{host}}/api/orders/999999/cancel
+
+################ Vegetarian dishes ################
+
+### US-15 Add a vegetarian dish (201)
+POST {{host}}/api/restaurants/1/dishes
+Content-Type: application/json
+
+{ "name": "Veg Pulao", "price": 190, "category": "MainCourse", "isVegetarian": true }
+
+### US-15 Mark a dish as vegetarian (204). Leaving isVegetarian out of an edit keeps the label it has
+PUT {{host}}/api/restaurants/1/dishes/4
+Content-Type: application/json
+
+{ "name": "Dal Makhani", "description": "Black lentils simmered overnight", "price": 280, "category": "MainCourse", "isVegetarian": true }
+
+### US-15 Only vegetarian dishes (200)
+GET {{host}}/api/restaurants/1/dishes?vegetarianOnly=true
+
+### US-15 Together with the other filters (200)
+GET {{host}}/api/restaurants/3/dishes?vegetarianOnly=true&category=MainCourse&availableOnly=true
+
+### US-15 Failure: not true or false (400)
+GET {{host}}/api/restaurants/1/dishes?vegetarianOnly=maybe

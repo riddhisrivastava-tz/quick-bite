@@ -70,6 +70,11 @@
                   <h2 class="text-xl wrap-break-word">{{ dish.name }}</h2>
                   <p class="text-sm text-muted">
                     {{ dish.price | rupees }}, {{ categoryLabel(dish.category) }}
+                    @if (dish.isVegetarian) {
+                      <span class="ml-2 inline-flex items-center gap-1.5 text-success"
+                        ><app-vegetarian-mark />Vegetarian</span
+                      >
+                    }
                   </p>
                 </div>
                 <button

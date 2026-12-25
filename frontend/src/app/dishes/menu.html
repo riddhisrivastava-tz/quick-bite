@@ -25,9 +25,19 @@
   </div>
 
   <div class="flex flex-wrap items-center gap-3">
-    <label
-      class="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control border border-field bg-surface px-4 font-medium transition-colors has-checked:border-forest has-checked:bg-sage"
-    >
+    @let checkbox =
+      'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control border border-field bg-surface px-4 font-medium transition-colors has-checked:border-forest has-checked:bg-sage';
+    <label [class]="checkbox">
+      <input
+        #vegetarianBox
+        type="checkbox"
+        class="size-5 accent-forest"
+        [checked]="vegetarianOnly()"
+        (change)="filter({ vegetarian: vegetarianBox.checked || null })"
+      />
+      Vegetarian only
+    </label>
+    <label [class]="checkbox">
       <input
         #availableBox
         type="checkbox"
@@ -94,6 +104,11 @@
                 <span class="badge bg-sage-light text-forest-dark">{{
                   categoryLabel(dish.category)
                 }}</span>
+                @if (dish.isVegetarian) {
+                  <span class="badge gap-1.5 bg-herb text-forest-dark"
+                    ><app-vegetarian-mark />Vegetarian</span
+                  >
+                }
                 @if (!dish.isAvailable) {
                   <span class="badge bg-line text-ink">Unavailable right now</span>
                 }
@@ -102,6 +117,7 @@
                 @let quantity = basket.quantityOf(dish.id);
                 @if (quantity > 0) {
                   <app-quantity-stepper
+                    class="ml-auto"
                     [quantity]="quantity"
                     [dishName]="dish.name"
                     (changed)="basket.setQuantity(dish.id, $event)"
@@ -109,7 +125,7 @@
                 } @else {
                   <button
                     type="button"
-                    class="btn btn-secondary px-4"
+                    class="btn btn-secondary ml-auto px-4"
                     [attr.aria-label]="'Add ' + dish.name"
                     [disabled]="basket.isFull() && basket.restaurantId() === restaurant().id"
                     (click)="add(dish)"
@@ -137,7 +153,7 @@
           </button>
         } @else if (isFiltered()) {
           <h3 class="text-2xl">No dishes match</h3>
-          <p class="mt-2 text-muted">Try another category or a higher price.</p>
+          <p class="mt-2 text-muted">Try changing or clearing the filters.</p>
           <button type="button" class="btn btn-outline mt-6" (click)="clearFilters()">
             Clear filters
           </button>

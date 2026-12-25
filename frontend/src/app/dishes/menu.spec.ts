@@ -20,6 +20,7 @@ const dish = (changes: Partial<Dish>): Dish => ({
   description: null,
   price: 280,
   category: 'MainCourse',
+  isVegetarian: false,
   isAvailable: true,
   ...changes,
 });
@@ -63,11 +64,11 @@ describe('Menu', () => {
 
   it('sends the filters in the URL to the API', async () => {
     await harness.navigateByUrl(
-      '/menu?category=Dessert&maxPrice=200&available=true&sort=price-desc&page=2',
+      '/menu?category=Dessert&maxPrice=200&available=true&vegetarian=true&sort=price-desc&page=2',
     );
 
     expect(nextRequest().request.params.toString()).toBe(
-      'category=Dessert&maxPrice=200&availableOnly=true&sortBy=price&sortDirection=desc&page=2&pageSize=12',
+      'category=Dessert&maxPrice=200&availableOnly=true&vegetarianOnly=true&sortBy=price&sortDirection=desc&page=2&pageSize=12',
     );
   });
 
@@ -91,6 +92,27 @@ describe('Menu', () => {
     expect(first).not.toContain('Unavailable');
     expect(second).toContain('₹449.50');
     expect(second).toContain('Unavailable');
+  });
+
+  it('labels vegetarian dishes, and filters for them', async () => {
+    await harness.navigateByUrl('/menu?page=2');
+    await answer([dish({ isVegetarian: true }), dish({ id: 2, name: 'Mutton Biryani' })]);
+
+    const [first, second] = [...page().querySelectorAll('li')].map((item) => item.textContent);
+    expect(first).toContain('Vegetarian');
+    expect(second).not.toContain('Vegetarian');
+
+    [...page().querySelectorAll('label')]
+      .find((label) => label.textContent.trim() === 'Vegetarian only')!
+      .click();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(TestBed.inject(Router).url).toBe('/menu?vegetarian=true');
+    await answer([]);
+
+    button('Clear filters').click();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(TestBed.inject(Router).url).toBe('/menu');
+    await answer([]);
   });
 
   it('goes back to page 1 when the category changes, and can clear the filters', async () => {
