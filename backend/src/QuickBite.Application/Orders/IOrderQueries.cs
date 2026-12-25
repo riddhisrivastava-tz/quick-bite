@@ -1,3 +1,4 @@
+using QuickBite.Application.Common;
 using QuickBite.Domain.Orders;
 
 namespace QuickBite.Application.Orders;
@@ -6,7 +7,18 @@ namespace QuickBite.Application.Orders;
 public interface IOrderQueries
 {
     Task<OrderDetails?> FindAsync(int id, CancellationToken cancellationToken);
+
+    /// <summary>One page of a customer's orders, newest first, or null if the customer does not exist.</summary>
+    Task<PagedResult<OrderSummary>?> BrowseHistoryAsync(
+        int customerId, OrderHistorySearch search, CancellationToken cancellationToken);
 }
+
+/// <summary>A null Status means "do not filter by this".</summary>
+public sealed record OrderHistorySearch(OrderStatus? Status, int Page, int PageSize);
+
+/// <param name="DishCount">The number of different dishes, not portions.</param>
+public sealed record OrderSummary(
+    int Id, int RestaurantId, string RestaurantName, int DishCount, decimal Total, OrderStatus Status, DateTimeOffset PlacedAt);
 
 public sealed record OrderDetails(
     int Id, OrderStatus Status, DateTimeOffset PlacedAt,

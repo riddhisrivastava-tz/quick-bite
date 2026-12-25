@@ -18,6 +18,11 @@ export const routes: Routes = [
     loadComponent: () => import('./orders/basket-page').then((m) => m.BasketPage),
   },
   {
+    path: 'orders',
+    title: 'Your orders | QuickBite',
+    loadComponent: () => import('./orders/order-history').then((m) => m.OrderHistory),
+  },
+  {
     path: 'orders/:id',
     title: 'Order | QuickBite',
     loadComponent: () => import('./orders/order-page').then((m) => m.OrderPage),

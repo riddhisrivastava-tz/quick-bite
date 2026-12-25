@@ -18,4 +18,4 @@ Also in this part: the `Customers` table with a unique index on email, three sam
 
 There is no login, so the browser remembers the customer. It stores only the number and name.
 
-Entering an existing customer number is added in step 6, because it is checked with the order history endpoint (US-12).
+Entering an existing customer number was added in step 6, because it is checked with the order history endpoint (US-12).

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuickBite.Application.Common;
 using QuickBite.Application.Orders;
 
 namespace QuickBite.Infrastructure.Persistence.Orders;
@@ -21,4 +22,29 @@ public sealed class OrderQueries(QuickBiteDbContext db) : IOrderQueries
                  .ToList(),
              order.Subtotal, order.DeliveryFee, order.Total))
         .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<PagedResult<OrderSummary>?> BrowseHistoryAsync(
+        int customerId, OrderHistorySearch search, CancellationToken cancellationToken)
+    {
+        // Without this check, an unknown customer would look like one who has not ordered yet.
+        if (!await db.Customers.AnyAsync(c => c.Id == customerId, cancellationToken))
+        {
+            return null;
+        }
+
+        var orders = db.Orders.AsNoTracking().Where(o => o.CustomerId == customerId);
+
+        if (search.Status is not null)
+        {
+            orders = orders.Where(o => o.Status == search.Status);
+        }
+
+        return await (
+            from order in orders
+            join restaurant in db.Restaurants on order.RestaurantId equals restaurant.Id
+            orderby order.PlacedAt descending, order.Id descending
+            select new OrderSummary(
+                order.Id, restaurant.Id, restaurant.Name, order.Lines.Count, order.Total, order.Status, order.PlacedAt))
+            .ToPagedResultAsync(search.Page, search.PageSize, cancellationToken);
+    }
 }

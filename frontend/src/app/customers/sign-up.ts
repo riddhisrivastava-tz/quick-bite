@@ -7,11 +7,12 @@ import { requiredText } from '../core/form-rules';
 import { Basket } from '../orders/basket';
 import { CurrentCustomer } from './current-customer';
 import { CustomerApi } from './customer-api';
+import { ExistingCustomer } from './existing-customer';
 
 /** US-09. Once somebody has signed up, the same page shows who this browser belongs to. */
 @Component({
   selector: 'app-sign-up',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ExistingCustomer, ReactiveFormsModule, RouterLink],
   templateUrl: './sign-up.html',
 })
 export class SignUp {

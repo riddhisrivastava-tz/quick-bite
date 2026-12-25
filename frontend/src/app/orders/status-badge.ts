@@ -1,22 +1,25 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
-import { OrderStatus } from './order-api';
+import { orderStatuses, OrderStatus } from './order-api';
 
-const looks: Record<OrderStatus, { label: string; colours: string }> = {
-  Placed: { label: 'Placed', colours: 'bg-placed text-placed-ink' },
-  Preparing: { label: 'Preparing', colours: 'bg-preparing text-preparing-ink' },
-  OutForDelivery: { label: 'Out for delivery', colours: 'bg-delivering text-delivering-ink' },
-  Delivered: { label: 'Delivered', colours: 'bg-delivered text-delivered-ink' },
-  Cancelled: { label: 'Cancelled', colours: 'bg-cancelled text-cancelled-ink' },
+const colours: Record<OrderStatus, string> = {
+  Placed: 'bg-placed text-placed-ink',
+  Preparing: 'bg-preparing text-preparing-ink',
+  OutForDelivery: 'bg-delivering text-delivering-ink',
+  Delivered: 'bg-delivered text-delivered-ink',
+  Cancelled: 'bg-cancelled text-cancelled-ink',
 };
 
 @Component({
   selector: 'app-status-badge',
-  template: `<span class="badge" [class]="looks[status()].colours">{{
-    looks[status()].label
+  template: `<span class="badge whitespace-nowrap" [class]="colours[status()]">{{
+    label()
   }}</span>`,
 })
 export class StatusBadge {
   readonly status = input.required<OrderStatus>();
-  protected readonly looks = looks;
+  protected readonly colours = colours;
+  protected readonly label = computed(
+    () => orderStatuses.find((option) => option.value === this.status())!.label,
+  );
 }

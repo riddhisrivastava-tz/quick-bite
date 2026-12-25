@@ -16,7 +16,7 @@
             <a routerLink="/restaurants" class="btn btn-primary">Browse restaurants</a>
           }
           <button type="button" class="btn btn-outline" (click)="useAnotherCustomer()">
-            Sign up someone else
+            Use another customer
           </button>
         </div>
       </div>
@@ -87,6 +87,8 @@
           {{ saving() ? 'Signing up…' : 'Sign up' }}
         </button>
       </form>
+
+      <app-existing-customer />
     }
   </div>
 

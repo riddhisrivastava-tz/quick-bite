@@ -1,4 +1,11 @@
 <div class="page max-w-3xl">
+  <a
+    routerLink="/orders"
+    class="mb-6 inline-flex min-h-11 items-center gap-2 font-medium text-forest hover:text-forest-dark"
+  >
+    <svg lucideArrowLeft [size]="18"></svg>Your orders
+  </a>
+
   @if (order.statusCode() === 404) {
     <div class="card px-6 py-16 text-center">
       <h1 class="text-3xl">Order not found</h1>

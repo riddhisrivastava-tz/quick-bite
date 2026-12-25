@@ -213,3 +213,20 @@ GET {{host}}/api/orders/1
 
 ### US-11 Failure: does not exist (404)
 GET {{host}}/api/orders/999999
+
+################ Order history ################
+
+### US-12 My orders, newest first (200)
+GET {{host}}/api/customers/1/orders
+
+### US-12 Only orders that are still Placed, two per page (200)
+GET {{host}}/api/customers/1/orders?status=Placed&pageSize=2
+
+### US-12 A customer who has not ordered yet (200, empty list)
+GET {{host}}/api/customers/3/orders
+
+### US-12 Failure: unknown status (400)
+GET {{host}}/api/customers/1/orders?status=Lost
+
+### US-12 Failure: customer does not exist (404)
+GET {{host}}/api/customers/999999/orders

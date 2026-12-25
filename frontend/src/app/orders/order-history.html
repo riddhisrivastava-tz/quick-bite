@@ -1,0 +1,113 @@
+<div class="page max-w-3xl">
+  @if (customer(); as known) {
+    <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div class="min-w-0">
+        <h1 class="text-4xl wrap-break-word">Your orders</h1>
+        <p class="mt-2 text-muted">
+          {{ known.fullName }}, customer number {{ known.id }}.
+          <a routerLink="/sign-up" class="text-link">Not you?</a>
+        </p>
+      </div>
+      <select
+        #statusBox
+        aria-label="Status"
+        class="field w-auto"
+        (change)="filter(statusBox.value)"
+      >
+        <option value="" [selected]="!selectedStatus()">Every status</option>
+        @for (option of statuses; track option.value) {
+          <option [value]="option.value" [selected]="option.value === selectedStatus()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="mt-8">
+      @if (orders.statusCode() === 404) {
+        <div class="card px-6 py-16 text-center">
+          <h2 class="text-2xl">Customer {{ known.id }} no longer exists</h2>
+          <p class="mt-2 text-muted">Sign up again to place and see orders.</p>
+          <a routerLink="/sign-up" class="btn btn-primary mt-6" (click)="current.forget()"
+            >Go to sign up</a
+          >
+        </div>
+      } @else if (orders.error(); as error) {
+        <app-load-error [error]="error" (retry)="orders.reload()" />
+      } @else if (orders.hasValue()) {
+        @let result = orders.value();
+
+        @if (result.items.length > 0) {
+          <ul class="card divide-y divide-line overflow-hidden">
+            @for (order of result.items; track order.id) {
+              <li
+                class="relative flex items-center gap-4 px-4 py-5 transition-colors hover:bg-sage-light sm:gap-6 sm:px-6"
+              >
+                <img
+                  [src]="look(order.restaurantId).photo"
+                  alt=""
+                  class="size-14 shrink-0 rounded-control object-cover sm:size-20"
+                />
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-baseline justify-between gap-4">
+                    <h2 class="min-w-0 text-xl wrap-break-word">{{ order.restaurantName }}</h2>
+                    <span class="text-lg font-semibold">{{ order.total | rupees }}</span>
+                  </div>
+                  <div class="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                    <p class="text-sm text-muted">
+                      <!-- after:inset-0 makes the whole row clickable -->
+                      <a
+                        [routerLink]="['/orders', order.id]"
+                        class="font-medium text-forest after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-forest"
+                        >Order {{ order.id }}</a
+                      >, {{ order.dishCount }} {{ order.dishCount === 1 ? 'dish' : 'dishes' }},
+                      {{ order.placedAt | date: "d MMM y 'at' h:mm a" }}
+                    </p>
+                    <app-status-badge [status]="order.status" />
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+          <app-pagination
+            [page]="result.page"
+            [totalPages]="result.totalPages"
+            (pageChange)="goToPage($event)"
+          />
+        } @else {
+          <div class="card px-6 py-16 text-center">
+            @if (result.totalCount > 0) {
+              <h2 class="text-2xl">Nothing on this page</h2>
+              <p class="mt-2 text-muted">It is past the end of your orders.</p>
+              <button type="button" class="btn btn-outline mt-6" (click)="goToPage(1)">
+                Go to the first page
+              </button>
+            } @else if (selectedStatus()) {
+              <h2 class="text-2xl">No orders with this status</h2>
+              <button type="button" class="btn btn-outline mt-6" (click)="filter('')">
+                Show every order
+              </button>
+            } @else {
+              <h2 class="text-2xl">You have not ordered yet</h2>
+              <p class="mt-2 text-muted">Your orders will be listed here.</p>
+              <a routerLink="/restaurants" class="btn btn-primary mt-6">Browse restaurants</a>
+            }
+          </div>
+        }
+      } @else {
+        <div
+          class="card h-96 animate-pulse bg-sage-light"
+          role="status"
+          aria-label="Loading orders"
+        ></div>
+      }
+    </div>
+  } @else {
+    <h1 class="text-4xl">Your orders</h1>
+    <div class="card mt-8 px-6 py-16 text-center">
+      <h2 class="text-2xl">Who is ordering?</h2>
+      <p class="mt-2 text-muted">Sign up, or enter your customer number, to see your orders.</p>
+      <a routerLink="/sign-up" class="btn btn-primary mt-6">Continue</a>
+    </div>
+  }
+</div>

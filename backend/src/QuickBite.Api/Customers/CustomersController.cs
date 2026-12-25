@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using QuickBite.Application.Common;
 using QuickBite.Application.Customers;
+using QuickBite.Application.Orders;
 
 namespace QuickBite.Api.Customers;
 
@@ -20,4 +22,13 @@ public sealed class CustomersController : ControllerBase
         // No Location header: no story asks for an endpoint that fetches a customer.
         return StatusCode(StatusCodes.Status201Created, customer);
     }
+
+    /// <summary>US-12: a customer's order history, newest first.</summary>
+    [HttpGet("{id:int}/orders")]
+    [ProducesResponseType<PagedResult<OrderSummary>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> OrderHistory(
+        int id, [FromQuery] OrderHistoryQuery query, [FromServices] IOrderQueries orders, CancellationToken cancellationToken) =>
+        Ok(await orders.BrowseHistoryAsync(id, query.ToSearch(), cancellationToken) ?? throw CustomerErrors.NotFound(id));
 }
