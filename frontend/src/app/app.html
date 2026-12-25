@@ -3,11 +3,11 @@
     aria-label="Main"
     class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-1 px-5 py-3 sm:px-8 [&_a]:outline-offset-2 [&_a:focus-visible]:outline-white"
   >
-    <a routerLink="/restaurants" class="mr-auto font-display text-2xl font-semibold">
+    <a routerLink="/restaurants" class="-order-1 mr-auto font-display text-2xl font-semibold">
       QuickBite<span class="text-gold" aria-hidden="true">.</span>
     </a>
 
-    <div class="-mx-3 flex gap-1">
+    <div class="-mx-3 flex w-[calc(100%+1.5rem)] gap-1 whitespace-nowrap lg:w-auto">
       @let link =
         'flex min-h-11 items-center gap-2 rounded-control px-3 font-medium transition-colors hover:bg-sage/20';
       <a
@@ -35,6 +35,17 @@
         <svg lucidePlus [size]="18" class="hidden sm:block"></svg>Add restaurant
       </a>
     </div>
+
+    <!-- On smaller screens this sits beside the logo, above the other links. -->
+    <a
+      routerLink="/sign-up"
+      routerLinkActive="bg-sage/25"
+      ariaCurrentWhenActive="page"
+      class="-order-1 -mr-3 flex min-h-11 max-w-44 items-center gap-2 rounded-control px-3 font-medium transition-colors hover:bg-sage/20 lg:order-0"
+    >
+      <svg lucideUserRound [size]="18" class="shrink-0"></svg>
+      <span class="truncate">{{ customer()?.fullName ?? 'Sign up' }}</span>
+    </a>
   </nav>
 </header>
 

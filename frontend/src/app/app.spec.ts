@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { App } from './app';
 
 describe('App', () => {
-  it('links to the three areas', async () => {
+  it('links to every area', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
@@ -13,6 +13,12 @@ describe('App', () => {
       (a as Element).getAttribute('href'),
     );
 
-    expect(links).toEqual(['/restaurants', '/restaurants', '/manage', '/admin/restaurants/new']);
+    expect(links).toEqual([
+      '/restaurants',
+      '/restaurants',
+      '/manage',
+      '/admin/restaurants/new',
+      '/sign-up',
+    ]);
   });
 });

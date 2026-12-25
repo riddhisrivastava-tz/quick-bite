@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuickBite.Domain.Customers;
 using QuickBite.Domain.Dishes;
 using QuickBite.Domain.Restaurants;
 using static QuickBite.Domain.Dishes.DishCategory;
@@ -9,8 +10,8 @@ namespace QuickBite.Infrastructure.Persistence;
 public static class SampleData
 {
     /// <summary>
-    /// Adds restaurants if there are none, and menus if there are no dishes. They are checked separately
-    /// so that a database made before menus existed gets sample dishes without starting again.
+    /// Adds restaurants, menus and customers, each only if there are none yet. They are checked separately
+    /// so that a database made by an earlier version gets the new samples without starting again.
     /// </summary>
     public static async Task AddMissingAsync(QuickBiteDbContext db, CancellationToken cancellationToken = default)
     {
@@ -36,7 +37,18 @@ public static class SampleData
 
             await db.SaveChangesAsync(cancellationToken);
         }
+
+        if (!await db.Customers.AnyAsync(cancellationToken))
+        {
+            db.Customers.AddRange(
+                Customer.SignUp("Asha Rao", "asha@example.com", "9876543210", JoinedOn(day: 10)),
+                Customer.SignUp("Ravi Mehta", "ravi@example.com", "9812345678", JoinedOn(day: 11)),
+                Customer.SignUp("Neha Singh", "neha@example.com", "9900112233", JoinedOn(day: 12)));
+            await db.SaveChangesAsync(cancellationToken);
+        }
     }
+
+    private static DateTimeOffset JoinedOn(int day) => new(2026, 1, day, 9, 0, 0, TimeSpan.Zero);
 
     private static Restaurant[] Restaurants() =>
     [
@@ -50,7 +62,7 @@ public static class SampleData
 
     private static Restaurant CreateRestaurant(string name, string city, bool isOpen, int joinedDay)
     {
-        var restaurant = Restaurant.Onboard(name, city, new DateTimeOffset(2026, 1, joinedDay, 9, 0, 0, TimeSpan.Zero));
+        var restaurant = Restaurant.Onboard(name, city, JoinedOn(joinedDay));
         if (isOpen)
         {
             restaurant.Open();

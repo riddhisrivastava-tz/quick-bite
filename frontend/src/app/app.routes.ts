@@ -13,6 +13,11 @@ export const routes: Routes = [
     loadComponent: () => import('./restaurants/restaurant-page').then((m) => m.RestaurantPage),
   },
   {
+    path: 'sign-up',
+    title: 'Sign up | QuickBite',
+    loadComponent: () => import('./customers/sign-up').then((m) => m.SignUp),
+  },
+  {
     path: 'manage',
     title: 'Manage restaurants | QuickBite',
     loadComponent: () => import('./manage/manage-restaurants').then((m) => m.ManageRestaurants),

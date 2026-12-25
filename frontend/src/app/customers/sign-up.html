@@ -1,0 +1,94 @@
+<div class="page grid items-stretch gap-12 lg:grid-cols-2">
+  <div aria-live="polite">
+    @if (customer(); as known) {
+      <div class="flex h-full flex-col items-start justify-center rounded-card bg-mint p-7 sm:p-12">
+        <h1 class="text-4xl wrap-break-word sm:text-5xl">Welcome, {{ known.fullName }}</h1>
+        <p class="mt-5 text-lg">
+          Your customer number is <strong>{{ known.id }}</strong>.
+        </p>
+        <p class="mt-2 max-w-md">
+          This browser remembers you, so you do not need to sign up again here.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a routerLink="/restaurants" class="btn btn-primary">Browse restaurants</a>
+          <button type="button" class="btn btn-outline" (click)="useAnotherCustomer()">
+            Sign up someone else
+          </button>
+        </div>
+      </div>
+    } @else {
+      <h1 class="text-4xl">Sign up</h1>
+      <p class="mt-2 text-muted">
+        You need this to place an order. There is no password to remember.
+      </p>
+
+      <form
+        class="card mt-8 space-y-6 p-6 sm:p-8"
+        novalidate
+        [formGroup]="form"
+        (ngSubmit)="save()"
+      >
+        @if (saveError()) {
+          <p role="alert" class="alert-error">{{ saveError() }}</p>
+        }
+
+        <div>
+          <label for="full-name" class="field-label">Full name</label>
+          <input
+            id="full-name"
+            class="field"
+            formControlName="fullName"
+            autocomplete="name"
+            aria-describedby="full-name-error"
+            [attr.aria-invalid]="!!problem('fullName')"
+          />
+          <p id="full-name-error" class="field-error" [hidden]="!problem('fullName')">
+            {{ problem('fullName') }}
+          </p>
+        </div>
+
+        <div>
+          <label for="email" class="field-label">Email address</label>
+          <input
+            id="email"
+            type="email"
+            class="field"
+            formControlName="email"
+            autocomplete="email"
+            aria-describedby="email-error"
+            [attr.aria-invalid]="!!problem('email')"
+          />
+          <p id="email-error" class="field-error" [hidden]="!problem('email')">
+            {{ problem('email') }}
+          </p>
+        </div>
+
+        <div>
+          <label for="phone" class="field-label">Phone number</label>
+          <input
+            id="phone"
+            type="tel"
+            class="field"
+            formControlName="phone"
+            autocomplete="tel-national"
+            aria-describedby="phone-error"
+            [attr.aria-invalid]="!!problem('phone')"
+          />
+          <p id="phone-error" class="field-error" [hidden]="!problem('phone')">
+            {{ problem('phone') }}
+          </p>
+        </div>
+
+        <button class="btn btn-primary w-full" [disabled]="saving()">
+          {{ saving() ? 'Signing up…' : 'Sign up' }}
+        </button>
+      </form>
+    }
+  </div>
+
+  <img
+    src="images/food/pasta.jpg"
+    alt=""
+    class="hidden h-full max-h-160 w-full rounded-card object-cover lg:block"
+  />
+</div>

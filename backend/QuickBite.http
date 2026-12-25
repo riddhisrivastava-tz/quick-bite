@@ -129,3 +129,23 @@ GET {{host}}/api/restaurants/1/dishes?sortBy=category
 
 ### US-08 Failure: restaurant does not exist (404)
 GET {{host}}/api/restaurants/999999/dishes
+
+################ Customers ################
+
+### US-09 Sign up (201). Send it twice to see the 409 for a repeated email
+POST {{host}}/api/customers
+Content-Type: application/json
+
+{ "fullName": "Kabir Das", "email": "kabir@example.com", "phone": "9765432109" }
+
+### US-09 Failure: email already registered, in another mix of cases (409)
+POST {{host}}/api/customers
+Content-Type: application/json
+
+{ "fullName": "Another Asha", "email": "ASHA@Example.com", "phone": "9123456780" }
+
+### US-09 Failure: no name, bad email and short phone number (400)
+POST {{host}}/api/customers
+Content-Type: application/json
+
+{ "fullName": "", "email": "kabir@example", "phone": "12345" }
