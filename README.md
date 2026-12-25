@@ -1,1 +1,59 @@
-# quick-bite
+# QuickBite
+
+A food ordering platform: customers order from local restaurants, and restaurants fulfil the orders. It has a .NET 10 API, with an Angular frontend to follow.
+
+**Status:** the backend base is in place. Features are added one at a time.
+
+## What you need
+
+- .NET 10 SDK
+- Docker Desktop, running
+
+## Run the API
+
+From the repository root:
+
+```bash
+docker compose up -d --wait
+dotnet run --project backend/src/QuickBite.Api
+```
+
+Open http://localhost:5080/scalar for the API docs. PostgreSQL runs on port **5433**, so it does not clash with one already on your machine.
+
+| I want to | Command |
+|---|---|
+| Stop the API | `Ctrl+C` |
+| Stop the database, keep its data | `docker compose down` |
+| Start again with an empty database | `docker compose down -v`, then the two commands above |
+
+## Run the tests
+
+From the `backend` folder:
+
+```bash
+dotnet test
+```
+
+The integration tests start their own temporary PostgreSQL container, so Docker must be running. They never touch your development database.
+
+## Design
+
+| Project | Job |
+|---|---|
+| `QuickBite.Domain` | Business rules. Depends on nothing. |
+| `QuickBite.Application` | Use cases, and the interfaces they need. |
+| `QuickBite.Infrastructure` | EF Core and PostgreSQL. |
+| `QuickBite.Api` | HTTP: controllers, validation, error responses. |
+
+The business rules sit in the centre and know nothing about the database or the web, so they can be tested on their own. A unit test fails if an inner project starts depending on an outer one.
+
+**Error responses** all use `ProblemDetails`:
+
+| Status | Meaning |
+|---|---|
+| 400 | The request itself is wrong, which can be told from the request alone |
+| 404 | The restaurant, customer or order does not exist |
+| 409 | The request clashes with the current state |
+| 422 | The request is well formed, but a business rule blocks it |
+
+More detail: [design](docs/specs/quickbite-design.md) and [assignment](docs/assignment.md).
