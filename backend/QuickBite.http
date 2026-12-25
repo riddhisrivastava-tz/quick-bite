@@ -1,0 +1,57 @@
+@host = http://localhost:5080
+
+################ Restaurants ################
+
+### US-01 Add a restaurant (201, starts closed)
+POST {{host}}/api/restaurants
+Content-Type: application/json
+
+{ "name": "Pizza Point", "city": "Pune" }
+
+### US-01 Failure: no name (400)
+POST {{host}}/api/restaurants
+Content-Type: application/json
+
+{ "name": "", "city": "Pune" }
+
+### US-02 Browse all restaurants (200)
+GET {{host}}/api/restaurants
+
+### US-02 Only open restaurants in Noida, newest first (200)
+GET {{host}}/api/restaurants?city=noida&isOpen=true&sortBy=joinedAt&sortDirection=desc
+
+### US-02 Second page, two per page (200)
+GET {{host}}/api/restaurants?page=2&pageSize=2
+
+### US-02 Failure: sort by something else (400)
+GET {{host}}/api/restaurants?sortBy=city
+
+### US-03 View a restaurant (200)
+GET {{host}}/api/restaurants/1
+
+### US-03 Failure: does not exist (404)
+GET {{host}}/api/restaurants/999999
+
+### US-04 Close a restaurant (204)
+PUT {{host}}/api/restaurants/1/open-status
+Content-Type: application/json
+
+{ "isOpen": false }
+
+### US-04 Open it again (204)
+PUT {{host}}/api/restaurants/1/open-status
+Content-Type: application/json
+
+{ "isOpen": true }
+
+### US-04 Failure: value missing (400)
+PUT {{host}}/api/restaurants/1/open-status
+Content-Type: application/json
+
+{ }
+
+### US-04 Failure: restaurant does not exist (404)
+PUT {{host}}/api/restaurants/999999/open-status
+Content-Type: application/json
+
+{ "isOpen": true }

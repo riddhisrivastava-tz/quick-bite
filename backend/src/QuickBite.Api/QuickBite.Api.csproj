@@ -3,6 +3,8 @@
     <ProjectReference Include="..\QuickBite.Application\QuickBite.Application.csproj" />
     <ProjectReference Include="..\QuickBite.Infrastructure\QuickBite.Infrastructure.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <!-- Only used by the "dotnet ef" command, never shipped. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
     <PackageReference Include="Scalar.AspNetCore" />
   </ItemGroup>
 </Project>

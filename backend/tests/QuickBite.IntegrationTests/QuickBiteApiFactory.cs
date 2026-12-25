@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using QuickBite.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
 
 namespace QuickBite.IntegrationTests;
@@ -13,7 +15,14 @@ public sealed class QuickBiteApiFactory : WebApplicationFactory<Program>, IAsync
 {
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:17").Build();
 
-    public Task InitializeAsync() => _database.StartAsync();
+    public async Task InitializeAsync()
+    {
+        await _database.StartAsync();
+
+        // The API only migrates by itself in Development, so build the tables here with the same migrations.
+        using var scope = Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<QuickBiteDbContext>().Database.MigrateAsync();
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

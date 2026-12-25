@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using QuickBite.Api.ErrorHandling;
+using QuickBite.Application;
 using QuickBite.Infrastructure;
 using QuickBite.Infrastructure.Persistence;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("QuickBite"));
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
@@ -23,7 +25,9 @@ if (app.Environment.IsDevelopment())
 {
     using (var scope = app.Services.CreateScope())
     {
-        await scope.ServiceProvider.GetRequiredService<QuickBiteDbContext>().Database.MigrateAsync();
+        var db = scope.ServiceProvider.GetRequiredService<QuickBiteDbContext>();
+        await db.Database.MigrateAsync();
+        await SampleData.AddIfEmptyAsync(db);
     }
 
     app.Logger.LogInformation("Database is ready. API docs: /scalar");
