@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\QuickBite.Domain\QuickBite.Domain.csproj" />
+  </ItemGroup>
+</Project>

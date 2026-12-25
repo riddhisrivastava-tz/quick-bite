@@ -1,0 +1,24 @@
+name: quickbite
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: quickbite-postgres
+    environment:
+      # Local development only. Nothing else uses this password.
+      POSTGRES_USER: quickbite
+      POSTGRES_PASSWORD: quickbite
+      POSTGRES_DB: quickbite
+    ports:
+      # 5433 on your machine, because 5432 is often used by a local PostgreSQL.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quickbite -d quickbite"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:
