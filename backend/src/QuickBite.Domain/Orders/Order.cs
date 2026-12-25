@@ -12,6 +12,7 @@ public sealed class Order
 {
     public const int MaxDishes = 20;
     public const int MaxQuantity = 10;
+    public const int MaxCancellationReasonLength = 250;
 
     private readonly List<OrderLine> _lines = [];
 
@@ -45,6 +46,12 @@ public sealed class Order
 
     /// <summary>When the status last changed, or null while the order is still as it was placed.</summary>
     public DateTimeOffset? StatusChangedAt { get; private set; }
+
+    /// <summary>Why the customer cancelled. Also null for orders cancelled before a reason was asked for.</summary>
+    public string? CancellationReason { get; private set; }
+
+    /// <summary>Set together with the reason, so it is null in the same cases.</summary>
+    public DateTimeOffset? CancelledAt { get; private set; }
 
     /// <summary>Checks the order, copies each dish's name and price, and works out what to charge.</summary>
     /// <param name="dishes">The dishes that were found for the items. One that is missing does not exist.</param>
@@ -103,7 +110,7 @@ public sealed class Order
     }
 
     /// <exception cref="ConflictException">The restaurant has started on the order, or it is finished.</exception>
-    public void Cancel(DateTimeOffset cancelledAt)
+    public void Cancel(string reason, DateTimeOffset cancelledAt)
     {
         if (Status == OrderStatus.Cancelled)
         {
@@ -115,6 +122,8 @@ public sealed class Order
             throw new ConflictException($"Order {Id} is already {StatusInWords}, so it cannot be cancelled.");
         }
 
+        CancellationReason = Guard.RequireText(reason, MaxCancellationReasonLength, nameof(reason));
+        CancelledAt = cancelledAt;
         ChangeStatus(OrderStatus.Cancelled, cancelledAt);
     }
 

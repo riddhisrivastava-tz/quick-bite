@@ -158,9 +158,22 @@ public class OrderTests
         var order = InStatus(OrderStatus.Placed);
         Assert.Null(order.StatusChangedAt);
 
-        order.Cancel(Now.AddMinutes(2));
+        order.Cancel("  Ordered twice ", Now.AddMinutes(2));
 
         Assert.Equal((OrderStatus.Cancelled, Now.AddMinutes(2)), (order.Status, order.StatusChangedAt));
+        Assert.Equal(("Ordered twice", Now.AddMinutes(2)), (order.CancellationReason, order.CancelledAt));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(251)]
+    public void Cancel_ReasonMissingOrTooLong_ChangesNothing(int length)
+    {
+        var order = InStatus(OrderStatus.Placed);
+
+        Assert.ThrowsAny<ArgumentException>(() => order.Cancel(new string('a', length), Now));
+
+        Assert.Equal((OrderStatus.Placed, null, null), (order.Status, order.CancelledAt, order.StatusChangedAt));
     }
 
     [Theory]
@@ -172,7 +185,7 @@ public class OrderTests
     {
         var order = InStatus(from);
 
-        var refusal = Assert.Throws<ConflictException>(() => order.Cancel(Now.AddHours(1)));
+        var refusal = Assert.Throws<ConflictException>(() => order.Cancel("Too slow", Now.AddHours(1)));
 
         Assert.Equal(message, refusal.Message);
         Assert.Equal(from, order.Status);
@@ -185,7 +198,7 @@ public class OrderTests
 
         if (status == OrderStatus.Cancelled)
         {
-            order.Cancel(Now);
+            order.Cancel("Ordered twice", Now);
             return order;
         }
 

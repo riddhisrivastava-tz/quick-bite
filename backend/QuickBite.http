@@ -256,6 +256,9 @@ Content-Type: application/json
 
 ### US-14 Failure: the restaurant has already started (409)
 POST {{host}}/api/orders/1/cancel
+Content-Type: application/json
+
+{ "reason": "Ordered by mistake" }
 
 ### US-13 Failure: goes backwards (409)
 PUT {{host}}/api/orders/1/status
@@ -281,11 +284,32 @@ Content-Type: application/json
 
 { "status": "Preparing" }
 
-### US-14 Cancel an order that is still Placed (200)
+### US-16 Failure: no reason (400)
 POST {{host}}/api/orders/2/cancel
+Content-Type: application/json
+
+{ "reason": "" }
+
+### US-16 Failure: a reason of 251 characters (400)
+POST {{host}}/api/orders/2/cancel
+Content-Type: application/json
+
+{ "reason": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+
+### US-14 and US-16 Cancel an order that is still Placed (200)
+POST {{host}}/api/orders/2/cancel
+Content-Type: application/json
+
+{ "reason": "Ordered by mistake" }
+
+### US-16 The order shows the reason and time (200)
+GET {{host}}/api/orders/2
 
 ### US-14 Failure: already cancelled (409)
 POST {{host}}/api/orders/2/cancel
+Content-Type: application/json
+
+{ "reason": "Ordered by mistake" }
 
 ### US-13 Failure: does not exist (404)
 PUT {{host}}/api/orders/999999/status
@@ -295,6 +319,9 @@ Content-Type: application/json
 
 ### US-14 Failure: does not exist (404)
 POST {{host}}/api/orders/999999/cancel
+Content-Type: application/json
+
+{ "reason": "Ordered by mistake" }
 
 ################ Vegetarian dishes ################
 

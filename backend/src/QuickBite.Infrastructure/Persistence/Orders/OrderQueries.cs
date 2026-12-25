@@ -20,7 +20,8 @@ public sealed class OrderQueries(QuickBiteDbContext db) : IOrderQueries
                  .Select(line => new OrderLineDetails(
                      line.DishId, line.DishName, line.UnitPrice, line.Quantity, line.LineTotal))
                  .ToList(),
-             order.Subtotal, order.DeliveryFee, order.Total))
+             order.Subtotal, order.DeliveryFee, order.Total,
+             order.CancellationReason, order.CancelledAt))
         .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<PagedResult<OrderSummary>?> BrowseHistoryAsync(

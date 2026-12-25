@@ -21,6 +21,8 @@ const orderWith = (status: OrderStatus) => ({
   subtotal: 200,
   deliveryFee: 40,
   total: 240,
+  cancellationReason: null,
+  cancelledAt: null,
 });
 
 describe('changing the status of an order', () => {
@@ -58,18 +60,30 @@ describe('changing the status of an order', () => {
   };
 
   describe('by the customer', () => {
-    it('cancels only after confirming', async () => {
+    const giveReason = async (reason: string) => {
+      const box = fixture.nativeElement.querySelector('#cancel-reason');
+      box.value = reason;
+      box.dispatchEvent(new Event('input'));
+      await click('Cancel this order');
+    };
+
+    it('cancels only with a reason, and shows it', async () => {
       await show(OrderPage, 'Placed');
 
       await click('Cancel order');
       await click('Keep order');
       await click('Cancel order');
-      await click('Yes, cancel it');
-      http
-        .expectOne({ method: 'POST', url: '/api/orders/5/cancel' })
-        .flush({ id: 5, status: 'Cancelled', statusChangedAt: '2026-01-10T09:02:00Z' });
+      await giveReason('  ');
+      expect(text()).toContain('Say why you are cancelling.');
+      await giveReason('a'.repeat(251));
+      expect(text()).toContain('Use 250 characters or fewer.');
+      await giveReason(' Ordered twice ');
+      const request = http.expectOne({ method: 'POST', url: '/api/orders/5/cancel' });
+      expect(request.request.body).toEqual({ reason: 'Ordered twice' });
+      request.flush({ id: 5, status: 'Cancelled', statusChangedAt: '2026-01-10T09:02:00Z' });
       await fixture.whenStable();
 
+      expect(text()).toContain('Reason: Ordered twice');
       expect(text()).toContain('Cancelled on 10 January 2026');
       expect(text()).toContain('Dal');
       expect(buttons()).toEqual([]);
@@ -79,7 +93,7 @@ describe('changing the status of an order', () => {
       await show(OrderPage, 'Placed');
 
       await click('Cancel order');
-      await click('Yes, cancel it');
+      await giveReason('Too slow');
       http
         .expectOne('/api/orders/5/cancel')
         .flush(
@@ -91,6 +105,12 @@ describe('changing the status of an order', () => {
       expect(text()).toContain('Order 5 is already being prepared.');
       expect(text()).toContain('Preparing since');
       expect(buttons()).toEqual([]);
+    });
+
+    it('still shows an order cancelled before reasons were asked for', async () => {
+      await show(OrderPage, 'Cancelled');
+
+      expect(text()).toContain('No reason was recorded.');
     });
 
     it.each<OrderStatus>(['Preparing', 'OutForDelivery', 'Delivered', 'Cancelled'])(

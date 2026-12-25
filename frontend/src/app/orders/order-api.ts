@@ -40,6 +40,9 @@ export interface Order {
   subtotal: number;
   deliveryFee: number;
   total: number;
+  /** Both are null unless the order was cancelled. Orders cancelled before US-16 have neither. */
+  cancellationReason: string | null;
+  cancelledAt: string | null;
 }
 
 /** What the API answers when a status changes. */
@@ -100,9 +103,9 @@ export class OrderApi {
     return this.http.put<OrderStatusChange>(`/api/orders/${id}/status`, { status });
   }
 
-  /** US-14 */
-  cancel(id: number) {
-    return this.http.post<OrderStatusChange>(`/api/orders/${id}/cancel`, null);
+  /** US-14 and US-16 */
+  cancel(id: number, reason: string) {
+    return this.http.post<OrderStatusChange>(`/api/orders/${id}/cancel`, { reason });
   }
 
   /** The customer's newest order, or undefined if there is none. Fails if the customer does not exist. */

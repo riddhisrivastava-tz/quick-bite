@@ -14,7 +14,7 @@ using QuickBite.Domain.Orders;
 
 namespace QuickBite.IntegrationTests.Orders;
 
-/// <summary>US-13 and US-14. Each test has its own newly placed order.</summary>
+/// <summary>US-13, US-14 and US-16. Each test has its own newly placed order.</summary>
 [Collection(ApiCollection.Name)]
 public class OrderStatusApiTests(QuickBiteApiFactory api) : IAsyncLifetime
 {
@@ -108,10 +108,43 @@ public class OrderStatusApiTests(QuickBiteApiFactory api) : IAsyncLifetime
     [Fact]
     public async Task UnknownOrder_Returns404()
     {
-        await AssertRefusedAsync(await _client.PostAsync("/api/orders/999999/cancel", null),
+        await AssertRefusedAsync(await _client.PostAsJsonAsync("/api/orders/999999/cancel", new { reason = "Ordered twice" }),
             HttpStatusCode.NotFound, "Order 999999 was not found.");
         await AssertRefusedAsync(await _client.PutAsJsonAsync("/api/orders/999999/status", new { status = "Preparing" }),
             HttpStatusCode.NotFound, "Order 999999 was not found.");
+    }
+
+    // ---- US-16 Reason for cancellation
+
+    [Fact]
+    public async Task Cancel_StoresTheReasonAndTime_AndTheOrderShowsThem()
+    {
+        Assert.Equal((null, null), (_order.CancellationReason, _order.CancelledAt));
+        var reason = new string('a', 249) + "é";
+
+        var cancelled = await AssertChangedAsync(await CancelAsync(reason), OrderStatus.Cancelled);
+
+        var order = await GetAsync();
+        Assert.Equal((reason, cancelled.StatusChangedAt), (order.CancellationReason, order.CancelledAt));
+    }
+
+    [Fact]
+    public async Task Cancel_WithoutAUsableReason_Returns400_AndTheOrderStaysPlaced()
+    {
+        foreach (var response in new[]
+        {
+            await _client.PostAsync($"/api/orders/{_order.Id}/cancel", null),
+            await CancelAsync(null),
+            await CancelAsync("   "),
+            await CancelAsync(new string('a', 251)),
+            await CancelAsync("a\0b")
+        })
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.Contains("Reason", (await response.Content.ReadFromJsonAsync<ValidationProblemDetails>())!.Errors.Keys);
+        }
+
+        Assert.Equal(OrderStatus.Placed, (await GetAsync()).Status);
     }
 
     // ---- two people changing one order
@@ -124,7 +157,7 @@ public class OrderStatusApiTests(QuickBiteApiFactory api) : IAsyncLifetime
         var cancelled = await FindAsync(customer);
         var preparing = await FindAsync(restaurant);
 
-        cancelled.Cancel(DateTimeOffset.UtcNow);
+        cancelled.Cancel("Ordered twice", DateTimeOffset.UtcNow);
         await SaveAsync(customer);
         preparing.MoveTo(OrderStatus.Preparing, DateTimeOffset.UtcNow);
 
@@ -153,7 +186,8 @@ public class OrderStatusApiTests(QuickBiteApiFactory api) : IAsyncLifetime
     private Task<HttpResponseMessage> MoveAsync(string status) =>
         _client.PutAsJsonAsync($"/api/orders/{_order.Id}/status", new { status });
 
-    private Task<HttpResponseMessage> CancelAsync() => _client.PostAsync($"/api/orders/{_order.Id}/cancel", null);
+    private Task<HttpResponseMessage> CancelAsync(string? reason = "Ordered twice") =>
+        _client.PostAsJsonAsync($"/api/orders/{_order.Id}/cancel", new { reason });
 
     private async Task<OrderDetails> GetAsync() =>
         (await _client.GetFromJsonAsync<OrderDetails>($"/api/orders/{_order.Id}", Json))!;

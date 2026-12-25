@@ -40,6 +40,12 @@ public sealed class MoveOrderRequest
     public OrderStatus ToStatus() => Enum.Parse<OrderStatus>(Status!, ignoreCase: true);
 }
 
+public sealed class CancelOrderRequest
+{
+    [Required, StringLength(Order.MaxCancellationReasonLength), NoNullCharacter]
+    public string Reason { get; init; } = "";
+}
+
 /// <summary>Rejects a list with the same dish twice, or with an empty entry.</summary>
 [AttributeUsage(AttributeTargets.Property)]
 public sealed class DifferentDishesAttribute : ValidationAttribute

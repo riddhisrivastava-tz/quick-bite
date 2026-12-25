@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using QuickBite.Application.Orders;
 
 namespace QuickBite.Api.Orders;
@@ -39,12 +40,23 @@ public sealed class OrdersController(IOrderQueries queries) : ControllerBase
         int id, MoveOrderRequest request, [FromServices] MoveOrderHandler handler, CancellationToken cancellationToken) =>
         Ok(await handler.HandleAsync(id, request.ToStatus(), cancellationToken));
 
-    /// <summary>US-14: cancel an order that is still Placed.</summary>
+    /// <summary>US-14 and US-16: cancel an order that is still Placed, giving a reason.</summary>
     [HttpPost("{id:int}/cancel")]
     [ProducesResponseType<OrderStatusDetails>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Cancel(
-        int id, [FromServices] CancelOrderHandler handler, CancellationToken cancellationToken) =>
-        Ok(await handler.HandleAsync(id, cancellationToken));
+        int id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] CancelOrderRequest? request,
+        [FromServices] CancelOrderHandler handler, CancellationToken cancellationToken)
+    {
+        // Before US-16 this was sent without a body. Without this check the answer would be a puzzling 415.
+        if (request is null)
+        {
+            ModelState.AddModelError(nameof(CancelOrderRequest.Reason), "The Reason field is required.");
+            return ValidationProblem();
+        }
+
+        return Ok(await handler.HandleAsync(id, request.Reason, cancellationToken));
+    }
 }

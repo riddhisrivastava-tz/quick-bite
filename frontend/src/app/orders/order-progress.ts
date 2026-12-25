@@ -5,7 +5,7 @@ import { Order, orderStatuses } from './order-api';
 
 const steps = orderStatuses.filter((status) => status.value !== 'Cancelled');
 
-/** How far an order has come, and when its status last changed. A cancelled order has no steps to show. */
+/** How far an order has come, and when its status last changed. A cancelled order shows why instead of the steps. */
 @Component({
   selector: 'app-order-progress',
   imports: [DatePipe],
@@ -34,6 +34,15 @@ const steps = orderStatuses.filter((status) => status.value !== 'Cancelled');
         {{ changedAt | date: "d MMMM y 'at' h:mm a" }}
       }
     </p>
+    @if (order().status === 'Cancelled') {
+      <p class="mt-1 wrap-break-word">
+        @if (order().cancellationReason; as reason) {
+          <span class="font-medium">Reason:</span> {{ reason }}
+        } @else {
+          No reason was recorded.
+        }
+      </p>
+    }
   `,
 })
 export class OrderProgress {

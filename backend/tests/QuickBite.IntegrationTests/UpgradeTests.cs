@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using QuickBite.Domain.Orders;
 using QuickBite.Infrastructure.Persistence;
+using QuickBite.Infrastructure.Persistence.Orders;
 
 namespace QuickBite.IntegrationTests;
 
@@ -11,7 +13,7 @@ public class UpgradeTests(QuickBiteApiFactory api)
 {
     private const string LastSprint1Migration = "AddOrderStatusChangedAt";
     private static readonly string[] Tables = ["Restaurants", "Dishes", "Customers", "Orders", "OrderLines"];
-    private static readonly string[] AddedColumns = ["IsVegetarian"];
+    private static readonly string[] AddedColumns = ["IsVegetarian", "CancellationReason", "CancelledAt"];
 
     [Fact]
     public async Task Sprint1Database_IsUpgraded_WithNoDataLost()
@@ -36,6 +38,9 @@ public class UpgradeTests(QuickBiteApiFactory api)
         Assert.Equal(8, before.Count);
         Assert.Equal(before, await ReadEverythingAsync(db));
         Assert.Equal([false, false], await db.Dishes.Select(d => d.IsVegetarian).ToListAsync());
+        // An order cancelled in Sprint 1 still opens. Nobody asked for a reason then, so it has none.
+        var cancelled = await new OrderQueries(db).FindAsync(2, CancellationToken.None);
+        Assert.Equal((OrderStatus.Cancelled, null, null), (cancelled!.Status, cancelled.CancellationReason, cancelled.CancelledAt));
     }
 
     private async Task<QuickBiteDbContext> CreateEmptyDatabaseAsync()

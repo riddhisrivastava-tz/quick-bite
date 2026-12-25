@@ -16,6 +16,8 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>, IEntit
         builder.Property(o => o.DeliveryFee).HasPrecision(10, 2);
         builder.Property(o => o.Total).HasPrecision(10, 2);
 
+        builder.Property(o => o.CancellationReason).HasMaxLength(Order.MaxCancellationReasonLength);
+
         // PostgreSQL gives a row a new xmin each time it is updated. EF Core only saves if it is still the
         // one it read, so a cancel and a "start preparing" at the same moment cannot both succeed.
         builder.Property<uint>("Version").IsRowVersion();
