@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using QuickBite.Application.Customers;
 using QuickBite.Application.Dishes;
 using QuickBite.Application.Orders;
@@ -167,6 +168,30 @@ public class OrdersApiTests(QuickBiteApiFactory api) : IAsyncLifetime
         await PutAsync($"/api/restaurants/{_restaurantId}/dishes/{dish}", new { name = "Dal Makhani", price = 300m, category = "Dessert" });
         await PutAsync($"/api/restaurants/{_restaurantId}/dishes/{dish}/availability", new { isAvailable = false });
         await PutAsync($"/api/restaurants/{_restaurantId}/open-status", new { isOpen = false });
+
+        Assert.Equivalent(placed, await _client.GetFromJsonAsync<OrderDetails>($"/api/orders/{placed.Id}", Json), strict: true);
+    }
+
+    // ---- Order history is permanent. No endpoint deletes anything, and the database refuses as well.
+
+    [Fact]
+    public async Task DeletingACustomerRestaurantOrDishWithOrders_IsRefusedByTheDatabase()
+    {
+        var dish = await AddDishAsync("Dal", 100m);
+        var placed = await ReadOrderAsync(await PlaceAsync((dish, 1)));
+        using var scope = api.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<QuickBiteDbContext>();
+
+        foreach (var delete in new Func<Task>[]
+        {
+            () => db.Customers.Where(c => c.Id == _customerId).ExecuteDeleteAsync(),
+            () => db.Restaurants.Where(r => r.Id == _restaurantId).ExecuteDeleteAsync(),
+            () => db.Dishes.Where(d => d.Id == dish).ExecuteDeleteAsync()
+        })
+        {
+            var refusal = await Assert.ThrowsAsync<PostgresException>(delete);
+            Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, refusal.SqlState);
+        }
 
         Assert.Equivalent(placed, await _client.GetFromJsonAsync<OrderDetails>($"/api/orders/{placed.Id}", Json), strict: true);
     }

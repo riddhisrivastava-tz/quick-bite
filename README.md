@@ -2,7 +2,7 @@
 
 A food ordering platform: customers order from local restaurants, and restaurants fulfil the orders. It has a .NET 10 API and an Angular 21 frontend.
 
-**Status:** US-01 to US-14 (Sprint 1) are done, in the API and on screen: restaurants, menus, customer sign-up, placing and viewing an order, order history, and moving an order forward or cancelling it. Features are added one at a time.
+**Status:** US-01 to US-14 (Sprint 1) are done, in the API and on screen: restaurants, menus, customer sign-up, placing and viewing an order, order history, and moving an order forward or cancelling it.
 
 ## What you need
 
@@ -26,6 +26,12 @@ Open http://localhost:5080/scalar for the API docs. PostgreSQL runs on port **54
 | Stop the API | `Ctrl+C` |
 | Stop the database, keep its data | `docker compose down` |
 | Start again with an empty database | `docker compose down -v`, then the two commands above |
+
+The first start creates the tables and adds 6 restaurants, 42 dishes and 3 customers to try it with. Data already there is never changed. On an empty database the log shows one `Failed executing DbCommand` for `__EFMigrationsHistory`. That is normal: EF Core looks for its table before creating it.
+
+## Try every story
+
+[backend/QuickBite.http](backend/QuickBite.http) has requests for every user story, including the failure cases. Each title says which status to expect. Open it in Visual Studio, or in VS Code with the REST Client extension, and send the requests from top to bottom while the API is running. The order numbers in it assume an empty database to start with.
 
 ## Run the frontend
 
@@ -82,5 +88,14 @@ The business rules sit in the centre and know nothing about the database or the 
 | 404 | The restaurant, customer or order does not exist |
 | 409 | The request clashes with the current state |
 | 422 | The request is well formed, but a business rule blocks it |
+
+Using 400 for a request that is wrong in itself, and 422 for one that only fails after looking up the restaurant or dishes, is the convention adopted for this assignment. It is applied to every endpoint.
+
+**Decisions worth knowing:**
+
+- An order stores copies of each dish's name and price, and its own fee and total, so later changes to the menu or settings never reach it.
+- There are no delete endpoints, and the database refuses to delete a customer, restaurant or dish that has orders.
+- Two people changing one order at the same moment cannot both succeed. The second gets a 409.
+- Controllers have no try/catch. One global handler turns exceptions into the responses above.
 
 More detail: [design](docs/specs/quickbite-design.md) and [assignment](docs/assignment.md).
