@@ -1,13 +1,14 @@
 # QuickBite
 
-A food ordering platform: customers order from local restaurants, and restaurants fulfil the orders. It has a .NET 10 API, with an Angular frontend to follow.
+A food ordering platform: customers order from local restaurants, and restaurants fulfil the orders. It has a .NET 10 API and an Angular 21 frontend.
 
-**Status:** the backend base is in place. Features are added one at a time.
+**Status:** restaurants (US-01 to US-04) are done, in the API and on screen. Features are added one at a time.
 
 ## What you need
 
 - .NET 10 SDK
 - Docker Desktop, running
+- Node.js 24 (only for the frontend)
 
 ## Run the API
 
@@ -26,6 +27,17 @@ Open http://localhost:5080/scalar for the API docs. PostgreSQL runs on port **54
 | Stop the database, keep its data | `docker compose down` |
 | Start again with an empty database | `docker compose down -v`, then the two commands above |
 
+## Run the frontend
+
+Keep the API running. In a second terminal, from the `frontend` folder:
+
+```bash
+npm install
+npm start
+```
+
+Open http://localhost:4200. Requests to `/api` are passed on to the API at port 5080.
+
 ## Run the tests
 
 From the `backend` folder:
@@ -34,7 +46,13 @@ From the `backend` folder:
 dotnet test
 ```
 
-The integration tests start their own temporary PostgreSQL container, so Docker must be running. They never touch your development database.
+From the `frontend` folder:
+
+```bash
+npm test -- --watch=false
+```
+
+The backend integration tests start their own temporary PostgreSQL container, so Docker must be running. They never touch your development database.
 
 ## Design
 

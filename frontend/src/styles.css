@@ -1,0 +1,149 @@
+@import 'tailwindcss';
+
+/*
+ * QuickBite design system. See docs/specs/ui-design.md.
+ * Each variable also creates Tailwind classes: --color-forest gives bg-forest, text-forest and so on.
+ */
+@theme {
+  --color-forest: #164e3b;
+  --color-forest-dark: #103d2e;
+  --color-sage: #a7c4a0;
+  --color-sage-dark: #95b68d;
+  --color-sage-light: #e6eee3;
+  --color-gold: #c9a227;
+  --color-ivory: #f5f1e8;
+  --color-surface: #ffffff;
+  --color-ink: #202923;
+  --color-muted: #647067;
+  --color-line: #dddcd4;
+  --color-field: #8b948d; /* input outline, dark enough to see the field's edge */
+  --color-success: #2d6a4f;
+  --color-success-light: #dcebe2;
+  --color-danger: #dc2626;
+  --color-danger-light: #fbe9e7;
+  --color-danger-dark: #991b1b;
+
+  /* Order status badges: pastel background, dark text */
+  --color-placed: #dfeaf5;
+  --color-placed-ink: #1e4b75;
+  --color-preparing: #faecc8;
+  --color-preparing-ink: #744a09;
+  --color-delivering: #e9e3f5;
+  --color-delivering-ink: #513a80;
+  --color-delivered: #dcebe2;
+  --color-delivered-ink: #21543d;
+  --color-cancelled: #fbe3e0;
+  --color-cancelled-ink: #912018;
+
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Playfair Display Variable', Georgia, serif;
+
+  --radius-card: 16px;
+  --radius-control: 10px;
+
+  --shadow-card: 0 1px 2px rgb(32 41 35 / 0.04), 0 4px 16px rgb(32 41 35 / 0.05);
+  --shadow-lift: 0 2px 4px rgb(32 41 35 / 0.05), 0 12px 28px rgb(32 41 35 / 0.1);
+}
+
+@layer base {
+  html {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--color-forest);
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-12;
+  }
+
+  .card {
+    @apply rounded-card border border-line bg-surface shadow-card;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control px-5 py-2 font-medium transition-colors duration-200;
+  }
+
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-forest text-white not-disabled:hover:bg-forest-dark;
+  }
+
+  .btn-secondary {
+    @apply bg-sage text-forest-dark not-disabled:hover:bg-sage-dark;
+  }
+
+  .btn-outline {
+    @apply border border-forest text-forest not-disabled:hover:bg-sage-light;
+  }
+
+  .btn-danger {
+    @apply bg-danger text-white not-disabled:hover:bg-danger-dark;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+
+  .field {
+    @apply block min-h-11 w-full rounded-control border border-field bg-surface px-3.5 py-2 text-ink transition-colors placeholder:text-muted;
+  }
+
+  .field:focus {
+    @apply border-forest outline-2 outline-offset-0 outline-forest;
+  }
+
+  .field[aria-invalid='true'] {
+    @apply border-danger;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-sm text-danger-dark;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-3 py-0.5 text-sm font-medium;
+  }
+
+  .alert-error {
+    @apply rounded-control bg-danger-light px-4 py-3 text-danger-dark;
+  }
+
+  .alert-success {
+    @apply rounded-control bg-success-light px-4 py-3 text-forest-dark;
+  }
+
+  .text-link {
+    @apply font-medium text-forest underline underline-offset-4 hover:text-forest-dark;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

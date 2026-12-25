@@ -1,0 +1,16 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { App } from './app';
+
+describe('App', () => {
+  it('links to the three areas', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+
+    const links = [...fixture.nativeElement.querySelectorAll('nav a')].map((a) => (a as Element).getAttribute('href'));
+
+    expect(links).toEqual(['/restaurants', '/restaurants', '/manage', '/admin/restaurants/new']);
+  });
+});

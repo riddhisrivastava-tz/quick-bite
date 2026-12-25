@@ -1,0 +1,50 @@
+<div class="page max-w-3xl">
+  <h1 class="text-4xl">Manage restaurants</h1>
+  <p class="mt-2 text-muted">Open a restaurant to take orders, or close it to stop new ones. Orders already placed are not affected.</p>
+
+  @if (saveError()) {
+    <p role="alert" class="alert-error mt-6">{{ saveError() }}</p>
+  }
+
+  <div class="mt-8">
+    @if (restaurants.error(); as error) {
+      <app-load-error [error]="error" (retry)="restaurants.reload()" />
+    } @else if (restaurants.hasValue()) {
+      <ul class="card divide-y divide-line">
+        @for (restaurant of rows(); track restaurant.id) {
+          <li class="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
+            <div class="min-w-0">
+              <h2 class="text-lg wrap-break-word">
+                <a [routerLink]="['/restaurants', restaurant.id]" class="hover:underline">{{ restaurant.name }}</a>
+              </h2>
+              <p class="text-sm wrap-break-word text-muted">{{ restaurant.city }}</p>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              class="group flex min-h-11 shrink-0 cursor-pointer items-center gap-3 rounded-control px-2 disabled:opacity-50"
+              [attr.aria-checked]="restaurant.isOpen"
+              [attr.aria-label]="restaurant.name + ' takes orders'"
+              [disabled]="savingId() !== null"
+              (click)="toggle(restaurant)"
+            >
+              <span class="w-14 text-right text-sm font-medium">{{ restaurant.isOpen ? 'Open' : 'Closed' }}</span>
+              <span class="h-7 w-12 rounded-full bg-field p-1 transition-colors group-aria-checked:bg-forest">
+                <span class="block size-5 rounded-full bg-white transition-transform group-aria-checked:translate-x-5"></span>
+              </span>
+            </button>
+          </li>
+        } @empty {
+          <li class="px-6 py-14 text-center">
+            <p class="text-muted">There are no restaurants yet.</p>
+            <a routerLink="/admin/restaurants/new" class="btn btn-primary mt-5">Add a restaurant</a>
+          </li>
+        }
+      </ul>
+      <app-pagination [page]="page()" [totalPages]="restaurants.value().totalPages" (pageChange)="page.set($event)" />
+    } @else {
+      <div class="card h-96 animate-pulse bg-sage-light" role="status" aria-label="Loading restaurants"></div>
+    }
+  </div>
+</div>

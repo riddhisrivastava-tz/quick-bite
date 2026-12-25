@@ -17,4 +17,11 @@ The available dish count is 0 until dishes exist in step 3.
 
 ## Part B: frontend
 
-Angular 21 and Tailwind setup, then the restaurant list, restaurant page, open/close switch and add-restaurant form. Starts after Part A has been reviewed.
+Angular 21 and Tailwind setup, with the look described in [ui-design.md](../specs/ui-design.md).
+
+| Story | Page | Tests |
+|---|---|---|
+| US-01 | `/admin/restaurants/new` | adds and confirms; blank or over-long values are not sent |
+| US-02 | `/restaurants` | filters in the URL reach the API; changing a filter goes back to page 1; nonsense in the URL is ignored; a failed load can be retried |
+| US-03 | `/restaurants/:id` | checked by hand, including an unknown restaurant |
+| US-04 | `/manage` | the switch opens a restaurant; a failed save keeps the old status |

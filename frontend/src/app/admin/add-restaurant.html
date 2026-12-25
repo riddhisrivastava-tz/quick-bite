@@ -1,0 +1,33 @@
+<div class="page max-w-xl">
+  <h1 class="text-4xl">Add a restaurant</h1>
+  <p class="mt-2 text-muted">New restaurants start closed. Open them from the Manage page when they are ready for orders.</p>
+
+  <div aria-live="polite">
+    @if (added(); as restaurant) {
+      <p class="alert-success mt-6 wrap-break-word">
+        {{ restaurant.name }} was added.
+        <a [routerLink]="['/restaurants', restaurant.id]" class="text-link">View restaurant</a>
+      </p>
+    }
+  </div>
+
+  <form class="card mt-8 space-y-6 p-6 sm:p-8" novalidate [formGroup]="form" (ngSubmit)="save()">
+    @if (saveError()) {
+      <p role="alert" class="alert-error">{{ saveError() }}</p>
+    }
+
+    <div>
+      <label for="name" class="field-label">Name</label>
+      <input id="name" class="field" formControlName="name" autocomplete="off" aria-describedby="name-error" [attr.aria-invalid]="!!problem('name')" />
+      <p id="name-error" class="field-error" [hidden]="!problem('name')">{{ problem('name') }}</p>
+    </div>
+
+    <div>
+      <label for="city" class="field-label">City</label>
+      <input id="city" class="field" formControlName="city" autocomplete="off" aria-describedby="city-error" [attr.aria-invalid]="!!problem('city')" />
+      <p id="city-error" class="field-error" [hidden]="!problem('city')">{{ problem('city') }}</p>
+    </div>
+
+    <button class="btn btn-primary w-full" [disabled]="saving()">{{ saving() ? 'Adding…' : 'Add restaurant' }}</button>
+  </form>
+</div>

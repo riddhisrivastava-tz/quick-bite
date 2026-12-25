@@ -1,0 +1,48 @@
+<div class="page">
+  <a routerLink="/restaurants" class="mb-6 inline-flex min-h-11 items-center gap-2 font-medium text-forest hover:text-forest-dark">
+    <svg lucideArrowLeft [size]="18"></svg>All restaurants
+  </a>
+
+  @if (restaurant.statusCode() === 404) {
+    <div class="card px-6 py-16 text-center">
+      <h1 class="text-3xl">Restaurant not found</h1>
+      <p class="mt-2 text-muted">It may have been removed, or the link may be wrong.</p>
+    </div>
+  } @else if (restaurant.error(); as error) {
+    <app-load-error [error]="error" (retry)="restaurant.reload()" />
+  } @else if (restaurant.hasValue()) {
+    @let details = restaurant.value();
+
+    <article class="card grid overflow-hidden md:grid-cols-2">
+      <img [src]="photo(details.id)" alt="" class="h-64 w-full object-cover md:h-full md:min-h-96" [class.grayscale]="!details.isOpen" />
+
+      <div class="flex min-w-0 flex-col justify-center p-7 sm:p-12">
+        <div><app-open-badge [isOpen]="details.isOpen" /></div>
+        <h1 class="mt-4 text-4xl wrap-break-word sm:text-5xl">{{ details.name }}</h1>
+
+        <ul class="mt-6 space-y-3">
+          <li class="flex items-center gap-3">
+            <svg lucideMapPin [size]="20" class="shrink-0 text-gold"></svg><span class="min-w-0 wrap-break-word">{{ details.city }}</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <svg lucideUtensils [size]="20" class="shrink-0 text-gold"></svg>
+            @switch (details.availableDishCount) {
+              @case (0) { No dishes available right now }
+              @case (1) { 1 dish available }
+              @default { {{ details.availableDishCount }} dishes available }
+            }
+          </li>
+          <li class="flex items-center gap-3">
+            <svg lucideCalendar [size]="20" class="shrink-0 text-gold"></svg>On QuickBite since {{ details.joinedAt | date: 'd MMMM y' }}
+          </li>
+        </ul>
+
+        @if (!details.isOpen) {
+          <p class="mt-6 text-muted">This restaurant is closed and is not taking new orders.</p>
+        }
+      </div>
+    </article>
+  } @else {
+    <div class="card h-96 animate-pulse bg-sage-light" role="status" aria-label="Loading restaurant"></div>
+  }
+</div>

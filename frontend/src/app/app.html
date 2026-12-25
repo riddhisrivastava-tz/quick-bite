@@ -1,0 +1,29 @@
+<header class="bg-forest text-white">
+  <nav
+    aria-label="Main"
+    class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-1 px-5 py-3 sm:px-8 [&_a]:outline-offset-2 [&_a:focus-visible]:outline-white"
+  >
+    <a routerLink="/restaurants" class="mr-auto font-display text-2xl font-semibold">
+      QuickBite<span class="text-gold" aria-hidden="true">.</span>
+    </a>
+
+    <div class="-mx-3 flex gap-1">
+      @let link = 'flex min-h-11 items-center gap-2 rounded-control px-3 font-medium transition-colors hover:bg-sage/20';
+      <a routerLink="/restaurants" routerLinkActive="bg-sage/25" ariaCurrentWhenActive="page" [class]="link">
+        <svg lucideUtensils [size]="18" class="hidden sm:block"></svg>Restaurants
+      </a>
+      <a routerLink="/manage" routerLinkActive="bg-sage/25" ariaCurrentWhenActive="page" [class]="link">
+        <svg lucideStore [size]="18" class="hidden sm:block"></svg>Manage
+      </a>
+      <a routerLink="/admin/restaurants/new" routerLinkActive="bg-sage/25" ariaCurrentWhenActive="page" [class]="link">
+        <svg lucidePlus [size]="18" class="hidden sm:block"></svg>Add restaurant
+      </a>
+    </div>
+  </nav>
+</header>
+
+<main class="flex-1">
+  <router-outlet />
+</main>
+
+<footer class="border-t border-line py-6 text-center text-sm text-muted">Photos from Unsplash, for illustration only.</footer>

@@ -1,0 +1,113 @@
+<div class="page">
+  <section class="grid overflow-hidden rounded-card bg-forest md:grid-cols-2">
+    <div class="flex flex-col justify-center px-7 py-12 sm:px-12 md:py-20">
+      <h1 class="text-4xl text-white sm:text-5xl">Good food, from kitchens near you</h1>
+      <p class="mt-4 max-w-md text-lg text-sage-light">Find a restaurant in your city and see what is open right now.</p>
+
+      <form
+        class="mt-8 flex max-w-md gap-2"
+        role="search"
+        (submit)="$event.preventDefault(); filter({ city: cityBox.value.trim() || null })"
+      >
+        <label for="city" class="sr-only">City</label>
+        <input
+          #cityBox
+          id="city"
+          class="field border-transparent focus:outline-gold"
+          placeholder="Your city"
+          autocomplete="address-level2"
+          [value]="city() ?? ''"
+        />
+        <button class="btn btn-secondary"><svg lucideSearch [size]="18"></svg>Search</button>
+      </form>
+    </div>
+    <img src="images/thali.jpg" alt="" class="h-56 w-full object-cover md:h-full" />
+  </section>
+
+  <div class="mt-12 mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+    <div>
+      <h2 class="text-3xl">{{ city() ? 'Restaurants in ' + city() : 'All restaurants' }}</h2>
+      <p class="mt-1 min-h-6 text-muted" aria-live="polite">
+        @if (restaurants.hasValue()) {
+          {{ restaurants.value().totalCount }} {{ restaurants.value().totalCount === 1 ? 'restaurant' : 'restaurants' }}
+        }
+        @if (city()) {
+          <button type="button" class="text-link ml-2 cursor-pointer" (click)="filter({ city: null })">Show all cities</button>
+        }
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <label class="flex min-h-11 cursor-pointer items-center gap-2.5 font-medium">
+        <input
+          #openBox
+          type="checkbox"
+          class="size-5 accent-forest"
+          [checked]="openOnly()"
+          (change)="filter({ open: openBox.checked || null })"
+        />
+        Open now
+      </label>
+      <label class="flex items-center gap-2.5">
+        <span class="font-medium">Sort</span>
+        <select #sortBox class="field w-auto" (change)="filter({ sort: sortBox.value })">
+          @for (option of sortOptions; track option.value) {
+            <option [value]="option.value" [selected]="option === selectedSort()">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  </div>
+
+  @if (restaurants.error(); as error) {
+    <app-load-error [error]="error" (retry)="restaurants.reload()" />
+  } @else if (restaurants.hasValue()) {
+    @let result = restaurants.value();
+
+    <ul class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+      @for (restaurant of result.items; track restaurant.id) {
+        <li
+          class="card group relative overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-lift"
+        >
+          <img
+            [src]="photo(restaurant.id)"
+            alt=""
+            loading="lazy"
+            class="aspect-3/2 w-full object-cover"
+            [class.grayscale]="!restaurant.isOpen"
+          />
+          <div class="flex items-start justify-between gap-3 p-5">
+            <div class="min-w-0">
+              <h3 class="text-xl wrap-break-word">
+                <!-- after:inset-0 makes the whole card clickable -->
+                <a [routerLink]="['/restaurants', restaurant.id]" class="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-forest">{{ restaurant.name }}</a>
+              </h3>
+              <p class="mt-1 flex items-center gap-1.5 text-muted">
+                <svg lucideMapPin [size]="16" class="shrink-0"></svg><span class="min-w-0 wrap-break-word">{{ restaurant.city }}</span>
+              </p>
+            </div>
+            <app-open-badge [isOpen]="restaurant.isOpen" />
+          </div>
+        </li>
+      }
+    </ul>
+
+    @if (result.items.length === 0) {
+      <div class="card px-6 py-16 text-center">
+        <h3 class="text-2xl">No restaurants found</h3>
+        <p class="mt-2 text-muted">
+          {{ result.totalCount > 0 ? 'This page is past the end of the list.' : 'Try the full city name, or show closed restaurants too.' }}
+        </p>
+        <a routerLink="/restaurants" class="btn btn-outline mt-6">Show all restaurants</a>
+      </div>
+    } @else {
+      <app-pagination [page]="result.page" [totalPages]="result.totalPages" (pageChange)="goToPage($event)" />
+    }
+  } @else {
+    <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading restaurants">
+      @for (placeholder of [1, 2, 3]; track placeholder) {
+        <div class="card h-80 animate-pulse bg-sage-light"></div>
+      }
+    </div>
+  }
+</div>

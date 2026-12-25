@@ -1,0 +1,30 @@
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'restaurants' },
+  {
+    path: 'restaurants',
+    title: 'Restaurants | QuickBite',
+    loadComponent: () => import('./restaurants/restaurant-list').then((m) => m.RestaurantList),
+  },
+  {
+    path: 'restaurants/:id',
+    title: 'Restaurant | QuickBite',
+    loadComponent: () => import('./restaurants/restaurant-page').then((m) => m.RestaurantPage),
+  },
+  {
+    path: 'manage',
+    title: 'Manage restaurants | QuickBite',
+    loadComponent: () => import('./manage/manage-restaurants').then((m) => m.ManageRestaurants),
+  },
+  {
+    path: 'admin/restaurants/new',
+    title: 'Add a restaurant | QuickBite',
+    loadComponent: () => import('./admin/add-restaurant').then((m) => m.AddRestaurant),
+  },
+  {
+    path: '**',
+    title: 'Page not found | QuickBite',
+    loadComponent: () => import('./shared/not-found').then((m) => m.NotFound),
+  },
+];
