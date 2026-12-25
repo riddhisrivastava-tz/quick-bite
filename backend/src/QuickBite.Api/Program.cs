@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using QuickBite.Api.ErrorHandling;
 using QuickBite.Application;
@@ -9,7 +10,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("QuickBite"));
-builder.Services.AddControllers();
+// Enums travel as words, such as "MainCourse". The second call makes the API docs say the same.
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddOpenApi();
@@ -27,7 +32,7 @@ if (app.Environment.IsDevelopment())
     {
         var db = scope.ServiceProvider.GetRequiredService<QuickBiteDbContext>();
         await db.Database.MigrateAsync();
-        await SampleData.AddIfEmptyAsync(db);
+        await SampleData.AddMissingAsync(db);
     }
 
     app.Logger.LogInformation("Database is ready. API docs: /scalar");

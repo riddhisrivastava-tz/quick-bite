@@ -30,8 +30,10 @@ public sealed class RestaurantQueries(QuickBiteDbContext db) : IRestaurantQuerie
     public Task<RestaurantDetails?> FindAsync(int id, CancellationToken cancellationToken) =>
         db.Restaurants.AsNoTracking()
             .Where(r => r.Id == id)
-            // Step 3 (menus) replaces the 0 with a real count. There are no dishes yet.
-            .Select(r => new RestaurantDetails(r.Id, r.Name, r.City, r.IsOpen, r.JoinedAt, 0))
+            // The database counts the dishes, in the same query.
+            .Select(r => new RestaurantDetails(
+                r.Id, r.Name, r.City, r.IsOpen, r.JoinedAt,
+                db.Dishes.Count(d => d.RestaurantId == r.Id && d.IsAvailable)))
             .FirstOrDefaultAsync(cancellationToken);
 
     // Id comes last so that restaurants with the same name keep a fixed order between pages.

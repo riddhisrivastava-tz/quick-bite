@@ -139,7 +139,7 @@ Sprint 1 is tagged `v1.0-sprint1` and treated as live. Its migrations are never 
 
 ## 8. Sample data
 
-In Development, startup applies migrations and then adds sample data only if there are no restaurants: about 6 restaurants in 3 cities (one closed), 6-8 dishes each (some unavailable), and 3 customers. Data already present is never touched.
+In Development, startup applies migrations and then adds sample restaurants if there are none, and sample menus if there are no dishes: about 6 restaurants in 3 cities (one closed), 6-8 dishes each (some unavailable), and 3 customers. Data already present is never touched.
 
 ## 9. Frontend
 

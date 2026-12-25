@@ -1,3 +1,5 @@
+using QuickBite.Domain.Common;
+
 namespace QuickBite.Domain.Restaurants;
 
 public sealed class Restaurant
@@ -26,18 +28,9 @@ public sealed class Restaurant
 
     /// <summary>Adds a restaurant to QuickBite. It starts closed, until its manager opens it.</summary>
     public static Restaurant Onboard(string name, string city, DateTimeOffset joinedAt) =>
-        new(RequireText(name, MaxNameLength, nameof(name)), RequireText(city, MaxCityLength, nameof(city)), joinedAt);
+        new(Guard.RequireText(name, MaxNameLength, nameof(name)), Guard.RequireText(city, MaxCityLength, nameof(city)), joinedAt);
 
     public void Open() => IsOpen = true;
 
     public void Close() => IsOpen = false;
-
-    // The API has already checked these. Failing here means that check was missed, which is a bug.
-    private static string RequireText(string value, int maxLength, string parameter)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value, parameter);
-        var trimmed = value.Trim();
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(trimmed.Length, maxLength, parameter);
-        return trimmed;
-    }
 }
