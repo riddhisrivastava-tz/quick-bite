@@ -6,7 +6,7 @@ import { LoadError } from '../shared/load-error';
 import { OpenBadge } from '../shared/open-badge';
 import { Pagination } from '../shared/pagination';
 import { RestaurantApi } from './restaurant-api';
-import { restaurantPhoto } from './restaurant-photo';
+import { restaurantLook } from './restaurant-look';
 
 const sortOptions = [
   { value: 'name-asc', label: 'Name, A to Z', sortBy: 'name', sortDirection: 'asc' },
@@ -31,7 +31,7 @@ export class RestaurantList {
   readonly page = input<string>();
 
   protected readonly sortOptions = sortOptions;
-  protected readonly photo = restaurantPhoto;
+  protected readonly look = restaurantLook;
   protected readonly openOnly = computed(() => this.open() === 'true');
   protected readonly selectedSort = computed(
     () => sortOptions.find((option) => option.value === this.sort()) ?? sortOptions[0],
@@ -48,7 +48,10 @@ export class RestaurantList {
 
   /** Changing a filter goes back to page 1. A null value removes the filter from the URL. */
   protected filter(change: { city?: string | null; open?: true | null; sort?: string }) {
-    this.router.navigate([], { queryParams: { ...change, page: null }, queryParamsHandling: 'merge' });
+    this.router.navigate([], {
+      queryParams: { ...change, page: null },
+      queryParamsHandling: 'merge',
+    });
   }
 
   protected goToPage(page: number) {

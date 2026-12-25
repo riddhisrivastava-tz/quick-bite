@@ -1,6 +1,6 @@
 # QuickBite UI design
 
-A premium food discovery platform: elegant restaurant branding with a fresh, natural feel. Calm, warm and uncluttered.
+A premium food discovery platform: elegant restaurant branding with a fresh, natural feel. Fresh, colourful and uncluttered.
 
 The values below are CSS variables in [styles.css](../../frontend/src/styles.css). Screens use the variables, never raw colours.
 
@@ -20,6 +20,8 @@ The values below are CSS variables in [styles.css](../../frontend/src/styles.css
 | Success | `#2D6A4F` | Open, success messages |
 | Danger | `#DC2626` | Destructive buttons, errors |
 
+Each restaurant also gets one fresh colour, used behind its photo and name: saffron `#FBE3A9`, coral `#FBD3C1`, herb `#D6E8B8`, mint `#C4E8DC`, sky `#CDE4F2` or plum `#EAD6EE`. Text on them is always charcoal or forest.
+
 Input outlines use a darker neutral, `#8B948D`, so the edge of a field is easy to see on white.
 
 Order status badges use a pastel background with dark text: Placed blue, Preparing amber, Out for delivery lavender, Delivered green, Cancelled red.
@@ -30,7 +32,9 @@ Playfair Display for headings, Inter for everything else. Buttons and navigation
 
 ## Shape and movement
 
-- Cards: 16px corners, thin border, soft shadow, a small lift on hover when clickable
+- Restaurant cards: 16px corners, filled with the restaurant's colour, photo set inside, a small lift on hover
+- Other cards: white, 16px corners, thin border, soft shadow
+- Home page: one very large bowl, cut to its rim, on forest green. Nothing else competes with it
 - Buttons and inputs: 10px corners, at least 44px tall
 - Lucide line icons
 - Movement is switched off for people who ask their device for less of it
@@ -45,4 +49,4 @@ Playfair Display for headings, Inter for everything else. Buttons and navigation
 
 ## Photos
 
-The API has no restaurant photos, so the app picks one of its own by restaurant number. They come from Unsplash and are illustrations, not the restaurants' real food. Closed restaurants are shown in grey.
+The API has no restaurant photos, so the app picks one of its own, and a colour, by restaurant number. They come from Unsplash and are illustrations, not the restaurants' real food. Photos of closed restaurants are slightly faded.

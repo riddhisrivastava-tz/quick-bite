@@ -7,7 +7,10 @@ import { RestaurantApi, RestaurantDetails } from '../restaurants/restaurant-api'
 
 // The API checks the same rules again. Checking here just gives a faster answer.
 const requiredText = () =>
-  new FormControl('', { nonNullable: true, validators: [Validators.pattern(/\S/), Validators.required, Validators.maxLength(100)] });
+  new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.pattern(/\S/), Validators.required, Validators.maxLength(100)],
+  });
 
 /** US-01 */
 @Component({
@@ -28,7 +31,9 @@ export class AddRestaurant {
     if (control.valid || !control.touched) {
       return '';
     }
-    return control.hasError('maxlength') ? 'Use 100 characters or fewer.' : `Enter the restaurant's ${field}.`;
+    return control.hasError('maxlength')
+      ? 'Use 100 characters or fewer.'
+      : `Enter the restaurant's ${field}.`;
   }
 
   protected save() {

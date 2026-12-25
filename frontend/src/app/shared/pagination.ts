@@ -8,7 +8,12 @@ import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
   template: `
     @if (totalPages() > 1) {
       <nav aria-label="Pages" class="mt-10 flex items-center justify-center gap-4">
-        <button type="button" class="btn btn-outline" [disabled]="page() <= 1" (click)="pageChange.emit(page() - 1)">
+        <button
+          type="button"
+          class="btn btn-outline"
+          [disabled]="page() <= 1"
+          (click)="pageChange.emit(page() - 1)"
+        >
           <svg lucideChevronLeft [size]="18"></svg>Previous
         </button>
         <span class="text-sm text-muted">Page {{ page() }} of {{ totalPages() }}</span>

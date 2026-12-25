@@ -8,14 +8,30 @@
     </a>
 
     <div class="-mx-3 flex gap-1">
-      @let link = 'flex min-h-11 items-center gap-2 rounded-control px-3 font-medium transition-colors hover:bg-sage/20';
-      <a routerLink="/restaurants" routerLinkActive="bg-sage/25" ariaCurrentWhenActive="page" [class]="link">
+      @let link =
+        'flex min-h-11 items-center gap-2 rounded-control px-3 font-medium transition-colors hover:bg-sage/20';
+      <a
+        routerLink="/restaurants"
+        routerLinkActive="bg-sage/25"
+        ariaCurrentWhenActive="page"
+        [class]="link"
+      >
         <svg lucideUtensils [size]="18" class="hidden sm:block"></svg>Restaurants
       </a>
-      <a routerLink="/manage" routerLinkActive="bg-sage/25" ariaCurrentWhenActive="page" [class]="link">
+      <a
+        routerLink="/manage"
+        routerLinkActive="bg-sage/25"
+        ariaCurrentWhenActive="page"
+        [class]="link"
+      >
         <svg lucideStore [size]="18" class="hidden sm:block"></svg>Manage
       </a>
-      <a routerLink="/admin/restaurants/new" routerLinkActive="bg-sage/25" ariaCurrentWhenActive="page" [class]="link">
+      <a
+        routerLink="/admin/restaurants/new"
+        routerLinkActive="bg-sage/25"
+        ariaCurrentWhenActive="page"
+        [class]="link"
+      >
         <svg lucidePlus [size]="18" class="hidden sm:block"></svg>Add restaurant
       </a>
     </div>
@@ -26,4 +42,11 @@
   <router-outlet />
 </main>
 
-<footer class="border-t border-line py-6 text-center text-sm text-muted">Photos from Unsplash, for illustration only.</footer>
+<footer class="bg-forest text-sage-light">
+  <div
+    class="mx-auto flex max-w-6xl flex-wrap items-baseline justify-between gap-x-8 gap-y-2 px-5 py-8 sm:px-8"
+  >
+    <p class="font-display text-xl text-white">QuickBite</p>
+    <p class="text-sm">Photos from Unsplash, for illustration only.</p>
+  </div>
+</footer>

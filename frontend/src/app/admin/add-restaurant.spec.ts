@@ -10,7 +10,9 @@ describe('AddRestaurant', () => {
   let fixture: ComponentFixture<AddRestaurant>;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(AddRestaurant);
     await fixture.whenStable();
@@ -19,7 +21,10 @@ describe('AddRestaurant', () => {
   afterEach(() => http.verify());
 
   const submit = async (name: string, city: string) => {
-    for (const [id, value] of [['name', name], ['city', city]]) {
+    for (const [id, value] of [
+      ['name', name],
+      ['city', city],
+    ]) {
       const box = fixture.nativeElement.querySelector(`#${id}`) as HTMLInputElement;
       box.value = value;
       box.dispatchEvent(new Event('input'));
@@ -33,7 +38,14 @@ describe('AddRestaurant', () => {
 
     const request = http.expectOne('/api/restaurants');
     expect(request.request.body).toEqual({ name: 'Pizza Point', city: 'Pune' });
-    request.flush({ id: 7, name: 'Pizza Point', city: 'Pune', isOpen: false, joinedAt: '2026-01-07T09:00:00Z', availableDishCount: 0 });
+    request.flush({
+      id: 7,
+      name: 'Pizza Point',
+      city: 'Pune',
+      isOpen: false,
+      joinedAt: '2026-01-07T09:00:00Z',
+      availableDishCount: 0,
+    });
     await fixture.whenStable();
 
     expect(fixture.nativeElement.textContent).toContain('Pizza Point was added.');

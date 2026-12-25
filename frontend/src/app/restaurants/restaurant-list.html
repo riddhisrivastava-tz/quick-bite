@@ -1,11 +1,15 @@
-<div class="page">
-  <section class="grid overflow-hidden rounded-card bg-forest md:grid-cols-2">
-    <div class="flex flex-col justify-center px-7 py-12 sm:px-12 md:py-20">
-      <h1 class="text-4xl text-white sm:text-5xl">Good food, from kitchens near you</h1>
-      <p class="mt-4 max-w-md text-lg text-sage-light">Find a restaurant in your city and see what is open right now.</p>
+<section class="overflow-hidden bg-forest">
+  <div class="relative mx-auto max-w-6xl px-5 pt-12 sm:px-8 lg:py-32">
+    <div class="relative z-10 max-w-xl">
+      <h1 class="text-5xl leading-[1.08] text-white sm:text-6xl lg:text-7xl">
+        Good food, from kitchens near you
+      </h1>
+      <p class="mt-6 max-w-md text-lg text-sage-light">
+        Find a restaurant in your city and see what is open right now.
+      </p>
 
       <form
-        class="mt-8 flex max-w-md gap-2"
+        class="mt-9 flex max-w-md gap-2 rounded-card bg-surface p-2"
         role="search"
         (submit)="$event.preventDefault(); filter({ city: cityBox.value.trim() || null })"
       >
@@ -13,32 +17,49 @@
         <input
           #cityBox
           id="city"
-          class="field border-transparent focus:outline-gold"
+          class="field min-w-0 border-transparent"
           placeholder="Your city"
           autocomplete="address-level2"
           [value]="city() ?? ''"
         />
-        <button class="btn btn-secondary"><svg lucideSearch [size]="18"></svg>Search</button>
+        <button class="btn btn-primary"><svg lucideSearch [size]="18"></svg>Search</button>
       </form>
     </div>
-    <img src="images/thali.jpg" alt="" class="h-56 w-full object-cover md:h-full" />
-  </section>
 
-  <div class="mt-12 mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+    <!-- The photo is cut to the rim of the bowl, so it sits straight on the green. -->
+    <img
+      src="images/bowl.jpg"
+      alt=""
+      class="mx-auto mt-8 -mb-40 aspect-square w-full max-w-md [clip-path:circle(44.5%_at_54%_49%)] lg:absolute lg:top-1/2 lg:-right-44 lg:m-0 lg:w-[760px] lg:max-w-none lg:-translate-y-1/2"
+    />
+  </div>
+</section>
+
+<div class="page">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
     <div>
-      <h2 class="text-3xl">{{ city() ? 'Restaurants in ' + city() : 'All restaurants' }}</h2>
+      <h2 class="text-4xl">{{ city() ? 'Restaurants in ' + city() : 'All restaurants' }}</h2>
       <p class="mt-1 min-h-6 text-muted" aria-live="polite">
         @if (restaurants.hasValue()) {
-          {{ restaurants.value().totalCount }} {{ restaurants.value().totalCount === 1 ? 'restaurant' : 'restaurants' }}
+          {{ restaurants.value().totalCount }}
+          {{ restaurants.value().totalCount === 1 ? 'restaurant' : 'restaurants' }}
         }
         @if (city()) {
-          <button type="button" class="text-link ml-2 cursor-pointer" (click)="filter({ city: null })">Show all cities</button>
+          <button
+            type="button"
+            class="text-link ml-2 cursor-pointer"
+            (click)="filter({ city: null })"
+          >
+            Show all cities
+          </button>
         }
       </p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-      <label class="flex min-h-11 cursor-pointer items-center gap-2.5 font-medium">
+    <div class="flex flex-wrap items-center gap-3">
+      <label
+        class="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control border border-field bg-surface px-4 font-medium transition-colors has-checked:border-forest has-checked:bg-sage"
+      >
         <input
           #openBox
           type="checkbox"
@@ -52,7 +73,9 @@
         <span class="font-medium">Sort</span>
         <select #sortBox class="field w-auto" (change)="filter({ sort: sortBox.value })">
           @for (option of sortOptions; track option.value) {
-            <option [value]="option.value" [selected]="option === selectedSort()">{{ option.label }}</option>
+            <option [value]="option.value" [selected]="option === selectedSort()">
+              {{ option.label }}
+            </option>
           }
         </select>
       </label>
@@ -66,27 +89,34 @@
 
     <ul class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
       @for (restaurant of result.items; track restaurant.id) {
+        @let style = look(restaurant.id);
         <li
-          class="card group relative overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-lift"
+          class="group relative overflow-hidden rounded-card p-3 transition duration-300 hover:-translate-y-1 hover:shadow-lift"
+          [class]="style.colour"
         >
-          <img
-            [src]="photo(restaurant.id)"
-            alt=""
-            loading="lazy"
-            class="aspect-3/2 w-full object-cover"
-            [class.grayscale]="!restaurant.isOpen"
-          />
-          <div class="flex items-start justify-between gap-3 p-5">
-            <div class="min-w-0">
-              <h3 class="text-xl wrap-break-word">
-                <!-- after:inset-0 makes the whole card clickable -->
-                <a [routerLink]="['/restaurants', restaurant.id]" class="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-forest">{{ restaurant.name }}</a>
-              </h3>
-              <p class="mt-1 flex items-center gap-1.5 text-muted">
-                <svg lucideMapPin [size]="16" class="shrink-0"></svg><span class="min-w-0 wrap-break-word">{{ restaurant.city }}</span>
-              </p>
-            </div>
-            <app-open-badge [isOpen]="restaurant.isOpen" />
+          <div class="relative overflow-hidden rounded-control">
+            <img
+              [src]="style.photo"
+              alt=""
+              loading="lazy"
+              class="aspect-4/3 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              [class.saturate-50]="!restaurant.isOpen"
+            />
+            <app-open-badge class="absolute top-3 left-3" [isOpen]="restaurant.isOpen" />
+          </div>
+          <div class="px-2 pt-5 pb-3">
+            <h3 class="text-2xl wrap-break-word">
+              <!-- after:inset-0 makes the whole card clickable -->
+              <a
+                [routerLink]="['/restaurants', restaurant.id]"
+                class="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-forest"
+                >{{ restaurant.name }}</a
+              >
+            </h3>
+            <p class="mt-1.5 flex items-center gap-1.5">
+              <svg lucideMapPin [size]="16" class="shrink-0"></svg
+              ><span class="min-w-0 wrap-break-word">{{ restaurant.city }}</span>
+            </p>
           </div>
         </li>
       }
@@ -96,15 +126,27 @@
       <div class="card px-6 py-16 text-center">
         <h3 class="text-2xl">No restaurants found</h3>
         <p class="mt-2 text-muted">
-          {{ result.totalCount > 0 ? 'This page is past the end of the list.' : 'Try the full city name, or show closed restaurants too.' }}
+          {{
+            result.totalCount > 0
+              ? 'This page is past the end of the list.'
+              : 'Try the full city name, or show closed restaurants too.'
+          }}
         </p>
         <a routerLink="/restaurants" class="btn btn-outline mt-6">Show all restaurants</a>
       </div>
     } @else {
-      <app-pagination [page]="result.page" [totalPages]="result.totalPages" (pageChange)="goToPage($event)" />
+      <app-pagination
+        [page]="result.page"
+        [totalPages]="result.totalPages"
+        (pageChange)="goToPage($event)"
+      />
     }
   } @else {
-    <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading restaurants">
+    <div
+      class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3"
+      role="status"
+      aria-label="Loading restaurants"
+    >
       @for (placeholder of [1, 2, 3]; track placeholder) {
         <div class="card h-80 animate-pulse bg-sage-light"></div>
       }

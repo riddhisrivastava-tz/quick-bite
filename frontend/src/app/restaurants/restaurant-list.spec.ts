@@ -15,7 +15,10 @@ describe('RestaurantList', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([{ path: 'restaurants', component: RestaurantList }], withComponentInputBinding()),
+        provideRouter(
+          [{ path: 'restaurants', component: RestaurantList }],
+          withComponentInputBinding(),
+        ),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -34,11 +37,18 @@ describe('RestaurantList', () => {
     await harness.navigateByUrl('/restaurants?city=Noida&open=true&sort=joined-desc&page=2');
 
     const request = nextRequest();
-    expect(request.request.params.toString()).toBe('city=Noida&isOpen=true&sortBy=joinedAt&sortDirection=desc&page=2&pageSize=9');
+    expect(request.request.params.toString()).toBe(
+      'city=Noida&isOpen=true&sortBy=joinedAt&sortDirection=desc&page=2&pageSize=9',
+    );
 
     request.flush({
-      items: [{ id: 1, name: 'Spice Hub', city: 'Noida', isOpen: true, joinedAt: '2026-01-01T09:00:00Z' }],
-      page: 2, pageSize: 9, totalCount: 10, totalPages: 2,
+      items: [
+        { id: 1, name: 'Spice Hub', city: 'Noida', isOpen: true, joinedAt: '2026-01-01T09:00:00Z' },
+      ],
+      page: 2,
+      pageSize: 9,
+      totalCount: 10,
+      totalPages: 2,
     });
     await harness.fixture.whenStable();
     expect(text()).toContain('Spice Hub');

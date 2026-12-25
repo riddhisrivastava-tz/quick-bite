@@ -9,7 +9,9 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
 
-    const links = [...fixture.nativeElement.querySelectorAll('nav a')].map((a) => (a as Element).getAttribute('href'));
+    const links = [...fixture.nativeElement.querySelectorAll('nav a')].map((a) =>
+      (a as Element).getAttribute('href'),
+    );
 
     expect(links).toEqual(['/restaurants', '/restaurants', '/manage', '/admin/restaurants/new']);
   });

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { errorMessage } from '../core/error-message';
 import { RestaurantApi, RestaurantSummary } from '../restaurants/restaurant-api';
+import { restaurantLook } from '../restaurants/restaurant-look';
 import { LoadError } from '../shared/load-error';
 import { Pagination } from '../shared/pagination';
 
@@ -15,10 +16,13 @@ import { Pagination } from '../shared/pagination';
 export class ManageRestaurants {
   private readonly api = inject(RestaurantApi);
 
+  protected readonly look = restaurantLook;
   protected readonly page = signal(1);
   protected readonly restaurants = this.api.list(() => ({ page: this.page(), pageSize: 10 }));
   /** The rows on screen. A copy, so one row can be updated without loading the whole list again. */
-  protected readonly rows = linkedSignal(() => (this.restaurants.hasValue() ? this.restaurants.value().items : []));
+  protected readonly rows = linkedSignal(() =>
+    this.restaurants.hasValue() ? this.restaurants.value().items : [],
+  );
 
   protected readonly savingId = signal<number | null>(null);
   protected readonly saveError = signal('');
@@ -30,7 +34,9 @@ export class ManageRestaurants {
 
     this.api.setOpen(restaurant.id, isOpen).subscribe({
       next: () => {
-        this.rows.update((rows) => rows.map((row) => (row.id === restaurant.id ? { ...row, isOpen } : row)));
+        this.rows.update((rows) =>
+          rows.map((row) => (row.id === restaurant.id ? { ...row, isOpen } : row)),
+        );
         this.savingId.set(null);
       },
       error: (error) => {

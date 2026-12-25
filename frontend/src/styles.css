@@ -11,6 +11,15 @@
   --color-sage-dark: #95b68d;
   --color-sage-light: #e6eee3;
   --color-gold: #c9a227;
+
+  /* Fresh colours, one per restaurant. Light enough for dark text. */
+  --color-saffron: #fbe3a9;
+  --color-coral: #fbd3c1;
+  --color-herb: #d6e8b8;
+  --color-mint: #c4e8dc;
+  --color-sky: #cde4f2;
+  --color-plum: #ead6ee;
+
   --color-ivory: #f5f1e8;
   --color-surface: #ffffff;
   --color-ink: #202923;
