@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using QuickBite.Application.Customers;
 using QuickBite.Application.Dishes;
+using QuickBite.Application.Orders;
 using QuickBite.Application.Restaurants;
 
 namespace QuickBite.Application;
@@ -19,6 +20,8 @@ public static class DependencyInjection
         services.AddScoped<SetDishAvailabilityHandler>();
 
         services.AddScoped<SignUpHandler>();
+
+        services.AddScoped<PlaceOrderHandler>();
 
         return services;
     }

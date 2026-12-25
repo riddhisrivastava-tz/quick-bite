@@ -2,7 +2,7 @@
 
 A food ordering platform: customers order from local restaurants, and restaurants fulfil the orders. It has a .NET 10 API and an Angular 21 frontend.
 
-**Status:** restaurants, menus and customer sign-up (US-01 to US-09) are done, in the API and on screen. Features are added one at a time.
+**Status:** US-01 to US-11 are done, in the API and on screen: restaurants, menus, customer sign-up, and placing and viewing an order. Features are added one at a time.
 
 ## What you need
 
@@ -53,6 +53,15 @@ npm test -- --watch=false
 ```
 
 The backend integration tests start their own temporary PostgreSQL container, so Docker must be running. They never touch your development database.
+
+## Settings
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `Delivery:Fee` | 40 | Delivery fee in rupees |
+| `Delivery:FreeFrom` | 500 | Delivery is free when the dishes cost this much or more |
+
+They are in `backend/src/QuickBite.Api/appsettings.json`. Restart the API after changing them. Orders already placed keep the fee they were charged.
 
 ## Design
 

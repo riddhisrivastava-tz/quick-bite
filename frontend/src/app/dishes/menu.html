@@ -89,14 +89,36 @@
             @if (dish.description) {
               <p class="mt-1 max-w-md wrap-break-word text-muted">{{ dish.description }}</p>
             }
-            <p class="mt-2 flex flex-wrap gap-2">
-              <span class="badge bg-sage-light text-forest-dark">{{
-                categoryLabel(dish.category)
-              }}</span>
-              @if (!dish.isAvailable) {
-                <span class="badge bg-line text-ink">Unavailable right now</span>
+            <div class="mt-2 flex min-h-11 flex-wrap items-center justify-between gap-2">
+              <p class="flex flex-wrap gap-2">
+                <span class="badge bg-sage-light text-forest-dark">{{
+                  categoryLabel(dish.category)
+                }}</span>
+                @if (!dish.isAvailable) {
+                  <span class="badge bg-line text-ink">Unavailable right now</span>
+                }
+              </p>
+              @if (restaurant().isOpen && dish.isAvailable) {
+                @let quantity = basket.quantityOf(dish.id);
+                @if (quantity > 0) {
+                  <app-quantity-stepper
+                    [quantity]="quantity"
+                    [dishName]="dish.name"
+                    (changed)="basket.setQuantity(dish.id, $event)"
+                  />
+                } @else {
+                  <button
+                    type="button"
+                    class="btn btn-secondary px-4"
+                    [attr.aria-label]="'Add ' + dish.name"
+                    [disabled]="basket.isFull() && basket.restaurantId() === restaurant().id"
+                    (click)="add(dish)"
+                  >
+                    <svg lucidePlus [size]="18"></svg>Add
+                  </button>
+                }
               }
-            </p>
+            </div>
           </li>
         }
       </ul>
@@ -133,3 +155,37 @@
     ></div>
   }
 </div>
+
+<!-- Stays in view at the bottom while the customer scrolls the menu. -->
+@if (waitingDish(); as dish) {
+  <div
+    role="alert"
+    class="sticky bottom-4 z-10 mt-8 flex flex-wrap items-center justify-between gap-4 rounded-card bg-saffron p-5 shadow-lift"
+  >
+    <p class="min-w-0 wrap-break-word">
+      Your basket has dishes from {{ basket.restaurantName() }}. An order can only be from one
+      restaurant.
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <button type="button" class="btn btn-primary" (click)="startNewBasket(dish)">
+        Start a new basket
+      </button>
+      <button type="button" class="btn btn-outline" (click)="waitingDish.set(null)">
+        Keep my basket
+      </button>
+    </div>
+  </div>
+} @else if (basket.count() > 0 && basket.restaurantId() === restaurant().id) {
+  <div
+    class="sticky bottom-4 z-10 mt-8 flex flex-wrap items-center justify-between gap-4 rounded-card bg-forest p-4 pl-6 text-white shadow-lift"
+  >
+    <p>
+      {{ basket.count() }} {{ basket.count() === 1 ? 'item' : 'items' }},
+      <strong class="text-lg">{{ basket.subtotal() | rupees }}</strong>
+      @if (basket.isFull()) {
+        <span class="block text-sm">That is the most different dishes one order can have.</span>
+      }
+    </p>
+    <a routerLink="/basket" class="btn btn-secondary focus-visible:outline-white">View basket</a>
+  </div>
+}

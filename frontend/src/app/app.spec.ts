@@ -18,6 +18,7 @@ describe('App', () => {
       '/restaurants',
       '/manage',
       '/admin/restaurants/new',
+      '/basket',
       '/sign-up',
     ]);
   });

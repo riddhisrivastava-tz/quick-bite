@@ -149,3 +149,67 @@ POST {{host}}/api/customers
 Content-Type: application/json
 
 { "fullName": "", "email": "kabir@example", "phone": "12345" }
+
+################ Orders ################
+# These use the sample data: customer 1 (Asha), restaurant 1 (Spice Hub, open) and restaurant 6 (Midnight Rolls, closed).
+# Run them in order. The requests above may have changed dish 1, so its price can differ.
+
+### US-10 Place an order (201, delivery fee 40 because the dishes cost less than 500)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{ "customerId": 1, "restaurantId": 1, "items": [{ "dishId": 4, "quantity": 1 }, { "dishId": 5, "quantity": 2 }] }
+
+### US-10 Place a bigger order (201, free delivery)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{ "customerId": 1, "restaurantId": 1, "items": [{ "dishId": 4, "quantity": 2 }] }
+
+### US-10 Failure: no dishes (400)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{ "customerId": 1, "restaurantId": 1, "items": [] }
+
+### US-10 Failure: the same dish twice (400)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{ "customerId": 1, "restaurantId": 1, "items": [{ "dishId": 4, "quantity": 1 }, { "dishId": 4, "quantity": 2 }] }
+
+### US-10 Failure: a quantity of 11 (400)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{ "customerId": 1, "restaurantId": 1, "items": [{ "dishId": 4, "quantity": 11 }] }
+
+### US-10 Failure: customer does not exist (404)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{ "customerId": 999999, "restaurantId": 1, "items": [{ "dishId": 4, "quantity": 1 }] }
+
+### US-10 Failure: restaurant does not exist (404)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{ "customerId": 1, "restaurantId": 999999, "items": [{ "dishId": 4, "quantity": 1 }] }
+
+### US-10 Failure: the restaurant is closed (422)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{ "customerId": 1, "restaurantId": 6, "items": [{ "dishId": 38, "quantity": 1 }] }
+
+### US-10 Failure: one dish unavailable, one from another restaurant, one that does not exist (422, names all three)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{ "customerId": 1, "restaurantId": 1, "items": [{ "dishId": 8, "quantity": 1 }, { "dishId": 9, "quantity": 1 }, { "dishId": 999999, "quantity": 1 }] }
+
+### US-11 View an order (200)
+GET {{host}}/api/orders/1
+
+### US-11 Failure: does not exist (404)
+GET {{host}}/api/orders/999999

@@ -10,7 +10,11 @@
           This browser remembers you, so you do not need to sign up again here.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a routerLink="/restaurants" class="btn btn-primary">Browse restaurants</a>
+          @if (basketCount() > 0) {
+            <a routerLink="/basket" class="btn btn-primary">Go to your basket</a>
+          } @else {
+            <a routerLink="/restaurants" class="btn btn-primary">Browse restaurants</a>
+          }
           <button type="button" class="btn btn-outline" (click)="useAnotherCustomer()">
             Sign up someone else
           </button>

@@ -1,0 +1,65 @@
+<div class="page max-w-3xl">
+  <h1 class="text-4xl">Your basket</h1>
+
+  @if (basket.items().length > 0) {
+    <p class="mt-2 text-muted">
+      From
+      <a [routerLink]="['/restaurants', basket.restaurantId()]" class="text-link">{{
+        basket.restaurantName()
+      }}</a>
+    </p>
+
+    <ul class="card mt-8 divide-y divide-line" [inert]="placing()">
+      @for (item of basket.items(); track item.dishId) {
+        <li class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 sm:flex-nowrap sm:px-8">
+          <div class="w-full min-w-0 sm:mr-auto sm:w-auto">
+            <h2 class="text-xl wrap-break-word">{{ item.name }}</h2>
+            <p class="text-sm text-muted">{{ item.price | rupees }} each</p>
+          </div>
+          <app-quantity-stepper
+            [quantity]="item.quantity"
+            [dishName]="item.name"
+            (changed)="setQuantity(item.dishId, $event)"
+          />
+          <p class="ml-auto w-24 text-right text-lg font-semibold sm:ml-0">
+            {{ item.price * item.quantity | rupees }}
+          </p>
+        </li>
+      }
+      <li class="flex items-baseline justify-between gap-4 px-5 py-6 sm:px-8">
+        <div>
+          <p class="font-medium">Dishes subtotal</p>
+          <p class="text-sm text-muted">
+            Delivery is added when you place the order. Dishes are charged at the menu price at that
+            moment.
+          </p>
+        </div>
+        <p class="font-display text-3xl font-semibold text-forest">
+          {{ basket.subtotal() | rupees }}
+        </p>
+      </li>
+    </ul>
+
+    @if (placeError()) {
+      <p role="alert" class="alert-error mt-6 wrap-break-word">{{ placeError() }}</p>
+    }
+
+    <div class="mt-6 flex flex-wrap items-center justify-end gap-x-6 gap-y-3">
+      @if (customer(); as known) {
+        <p class="text-muted">Ordering as {{ known.fullName }}</p>
+        <button type="button" class="btn btn-primary" [disabled]="placing()" (click)="placeOrder()">
+          {{ placing() ? 'Placing order…' : 'Place order' }}
+        </button>
+      } @else {
+        <p class="text-muted">Sign up first, so the restaurant knows who is ordering.</p>
+        <a routerLink="/sign-up" class="btn btn-primary">Sign up to order</a>
+      }
+    </div>
+  } @else {
+    <div class="card mt-8 px-6 py-16 text-center">
+      <h2 class="text-2xl">Nothing here yet</h2>
+      <p class="mt-2 text-muted">Pick a restaurant and add some dishes.</p>
+      <a routerLink="/restaurants" class="btn btn-primary mt-6">Browse restaurants</a>
+    </div>
+  }
+</div>

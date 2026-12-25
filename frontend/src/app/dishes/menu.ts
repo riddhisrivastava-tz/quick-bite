@@ -1,11 +1,14 @@
-import { Component, computed, ElementRef, inject, input } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { LucidePlus } from '@lucide/angular';
 
+import { Basket } from '../orders/basket';
+import { QuantityStepper } from '../orders/quantity-stepper';
 import { LoadError } from '../shared/load-error';
 import { Pagination } from '../shared/pagination';
 import { Rupees } from '../shared/rupees';
-import { categoryLabel, DishApi, dishCategories } from './dish-api';
+import { categoryLabel, Dish, DishApi, dishCategories } from './dish-api';
 
 const sortOptions = [
   { value: 'name-asc', label: 'Name, A to Z', sortBy: 'name', sortDirection: 'asc' },
@@ -21,19 +24,24 @@ interface FilterChange {
   sort?: string | null;
 }
 
-/** US-08. The filters live in the URL: ?category=Dessert&maxPrice=200&available=true&sort=price-asc&page=2 */
+/** US-08, with buttons to fill the basket for US-10. The filters live in the URL: ?category=Dessert&maxPrice=200&available=true&sort=price-asc&page=2 */
 @Component({
   selector: 'app-menu',
-  imports: [LoadError, Pagination, Rupees],
+  imports: [RouterLink, LucidePlus, LoadError, Pagination, QuantityStepper, Rupees],
   templateUrl: './menu.html',
   host: { class: 'block scroll-mt-6' },
 })
 export class Menu {
-  readonly restaurantId = input.required<number>();
+  readonly restaurant = input.required<{ id: number; name: string; isOpen: boolean }>();
+  protected readonly restaurantId = computed(() => this.restaurant().id);
 
   private readonly router = inject(Router);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly url = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
+
+  protected readonly basket = inject(Basket);
+  /** Chosen while the basket still holds another restaurant's dishes. Added once the customer agrees. */
+  protected readonly waitingDish = signal<Dish | null>(null);
 
   protected readonly categories = dishCategories;
   protected readonly categoryLabel = categoryLabel;
@@ -72,6 +80,19 @@ export class Menu {
 
   protected clearFilters() {
     this.filter({ category: null, maxPrice: null, available: null });
+  }
+
+  protected add(dish: Dish) {
+    if (this.basket.count() > 0 && this.basket.restaurantId() !== this.restaurantId()) {
+      this.waitingDish.set(dish);
+      return;
+    }
+    this.basket.add(this.restaurant(), dish);
+  }
+
+  protected startNewBasket(dish: Dish) {
+    this.basket.add(this.restaurant(), dish);
+    this.waitingDish.set(null);
   }
 
   protected goToPage(page: number) {

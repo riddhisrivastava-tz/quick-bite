@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using QuickBite.Api.ErrorHandling;
+using QuickBite.Api.Orders;
 using QuickBite.Application;
 using QuickBite.Infrastructure;
 using QuickBite.Infrastructure.Persistence;
@@ -10,6 +12,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("QuickBite"));
+builder.Services.AddOptions<DeliveryOptions>()
+    .BindConfiguration(DeliveryOptions.Section)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddSingleton(provider => provider.GetRequiredService<IOptions<DeliveryOptions>>().Value.ToPolicy());
 // Enums travel as words, such as "MainCourse". The second call makes the API docs say the same.
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));

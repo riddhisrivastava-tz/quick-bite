@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 
 import { errorMessage } from '../core/error-message';
 import { requiredText } from '../core/form-rules';
+import { Basket } from '../orders/basket';
 import { CurrentCustomer } from './current-customer';
 import { CustomerApi } from './customer-api';
 
@@ -18,6 +19,7 @@ export class SignUp {
   private readonly current = inject(CurrentCustomer);
 
   protected readonly customer = this.current.customer;
+  protected readonly basketCount = inject(Basket).count;
   protected readonly form = new FormGroup({
     fullName: requiredText(100),
     email: requiredText(254),
