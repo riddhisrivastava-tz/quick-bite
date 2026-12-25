@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { errorMessage } from '../core/error-message';
@@ -22,6 +22,19 @@ export class BasketPage {
   protected readonly customer = inject(CurrentCustomer).customer;
   protected readonly placing = signal(false);
   protected readonly placeError = signal('');
+
+  private readonly delivery = this.api.deliveryFee();
+  /** A preview: the API works out the real charge. Null until the fee is known, or if it cannot be loaded. */
+  protected readonly charges = computed(() => {
+    if (!this.delivery.hasValue()) {
+      return null;
+    }
+
+    const { fee, freeFrom } = this.delivery.value();
+    const subtotal = this.basket.subtotal();
+    const deliveryFee = subtotal >= freeFrom ? 0 : fee;
+    return { deliveryFee, freeFrom, total: Math.round((subtotal + deliveryFee) * 100) / 100 };
+  });
 
   protected setQuantity(dishId: number, quantity: number) {
     this.placeError.set('');

@@ -26,16 +26,31 @@
           </p>
         </li>
       }
-      <li class="flex items-baseline justify-between gap-4 px-5 py-6 sm:px-8">
-        <div>
-          <p class="font-medium">Dishes subtotal</p>
-          <p class="text-sm text-muted">
-            Delivery is added when you place the order. Dishes are charged at the menu price at that
-            moment.
-          </p>
-        </div>
-        <p class="font-display text-3xl font-semibold text-forest">
-          {{ basket.subtotal() | rupees }}
+      <li class="px-5 py-6 sm:px-8">
+        <dl class="grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 [&_dd]:text-right">
+          <dt>Dishes subtotal</dt>
+          <dd>{{ basket.subtotal() | rupees }}</dd>
+          @if (charges(); as known) {
+            <dt>
+              Delivery
+              @if (known.deliveryFee > 0) {
+                <span class="block text-sm text-muted">
+                  Free when the dishes cost {{ known.freeFrom | rupees }} or more
+                </span>
+              }
+            </dt>
+            <dd>{{ known.deliveryFee === 0 ? 'Free' : (known.deliveryFee | rupees) }}</dd>
+            <dt class="mt-2 self-end font-medium">Total</dt>
+            <dd class="mt-2 font-display text-3xl font-semibold text-forest">
+              {{ known.total | rupees }}
+            </dd>
+          }
+        </dl>
+        <p class="mt-4 text-sm text-muted">
+          @if (!charges()) {
+            Delivery is added when you place the order.
+          }
+          Dishes are charged at the menu price when you place the order.
         </p>
       </li>
     </ul>

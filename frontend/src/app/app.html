@@ -1,66 +1,37 @@
 <header class="bg-forest text-white">
-  <nav
-    aria-label="Main"
-    class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 lg:gap-x-6 px-5 py-3 sm:px-8 [&_a]:outline-offset-2 [&_a:focus-visible]:outline-white"
-  >
+  <nav aria-label="Main"
+    class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 lg:gap-x-6 px-5 py-3 sm:px-8 [&_a]:outline-offset-2 [&_a:focus-visible]:outline-white">
     <a routerLink="/restaurants" class="-order-1 mr-auto font-display text-2xl font-semibold">
       QuickBite<span class="text-gold" aria-hidden="true">.</span>
     </a>
 
     @let link =
-      'flex min-h-11 items-center gap-2 rounded-control px-3 font-medium transition-colors hover:bg-sage/20';
+    'flex min-h-11 items-center gap-2 rounded-control px-3 font-medium transition-colors hover:bg-sage/20';
 
     <div class="-mx-3 flex w-[calc(100%+1.5rem)] gap-1 whitespace-nowrap lg:w-auto">
-      <a
-        routerLink="/restaurants"
-        routerLinkActive="bg-sage/25"
-        ariaCurrentWhenActive="page"
-        [class]="link"
-      >
+      <a routerLink="/restaurants" routerLinkActive="bg-sage/25" ariaCurrentWhenActive="page" [class]="link">
         <svg lucideUtensils [size]="18" class="hidden sm:block"></svg>Restaurants
       </a>
-      <a
-        routerLink="/manage"
-        routerLinkActive="bg-sage/25"
-        ariaCurrentWhenActive="page"
-        [class]="link"
-      >
+      <a routerLink="/manage" routerLinkActive="bg-sage/25" ariaCurrentWhenActive="page" [class]="link">
         <svg lucideStore [size]="18" class="hidden sm:block"></svg>Manage
       </a>
-      <a
-        routerLink="/admin/restaurants/new"
-        routerLinkActive="bg-sage/25"
-        ariaCurrentWhenActive="page"
-        [class]="link"
-      >
+      <a routerLink="/admin/restaurants/new" routerLinkActive="bg-sage/25" ariaCurrentWhenActive="page" [class]="link">
         <svg lucidePlus [size]="18" class="hidden sm:block"></svg>Add restaurant
       </a>
     </div>
 
     <!-- On smaller screens these sit beside the logo, above the other links. -->
     <div class="-order-1 -mr-3 flex gap-1 lg:order-0">
-      <a
-        routerLink="/basket"
-        routerLinkActive="bg-sage/25"
-        ariaCurrentWhenActive="page"
-        [class]="link"
-      >
+      <a routerLink="/basket" routerLinkActive="bg-sage/25" ariaCurrentWhenActive="page" [class]="link">
         <svg lucideShoppingBasket [size]="18" class="shrink-0"></svg>
         <span class="sr-only sm:not-sr-only">Basket</span>
         @if (basketCount() > 0) {
-          <span
-            class="min-w-6 rounded-full bg-sage px-1.5 text-center text-sm font-semibold text-forest-dark"
-            >{{ basketCount() }}</span
-          >
+        <span class="min-w-6 rounded-full bg-sage px-1.5 text-center text-sm font-semibold text-forest-dark">{{
+          basketCount() }}</span>
         }
       </a>
-      <a
-        [routerLink]="customer() ? '/orders' : '/sign-up'"
-        routerLinkActive="bg-sage/25"
-        ariaCurrentWhenActive="page"
-        class="max-w-32 sm:max-w-44"
-        [class]="link"
-      >
+      <a [routerLink]="customer() ? '/orders' : '/sign-up'" routerLinkActive="bg-sage/25" ariaCurrentWhenActive="page"
+        class="max-w-32 sm:max-w-44" [class]="link">
         <svg lucideUserRound [size]="18" class="shrink-0"></svg>
         <span class="truncate">{{ customer()?.fullName ?? 'Sign up' }}</span>
       </a>
@@ -73,10 +44,7 @@
 </main>
 
 <footer class="bg-forest text-sage-light">
-  <div
-    class="mx-auto flex max-w-6xl flex-wrap items-baseline justify-between gap-x-8 gap-y-2 px-5 py-8 sm:px-8"
-  >
+  <div class="mx-auto flex max-w-6xl flex-wrap items-baseline justify-between gap-x-8 gap-y-2 px-5 py-8 sm:px-8">
     <p class="font-display text-xl text-white">QuickBite</p>
-    <p class="text-sm">Photos from Unsplash, for illustration only.</p>
   </div>
 </footer>

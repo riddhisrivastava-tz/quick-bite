@@ -88,11 +88,13 @@ IDs are database-generated integers, so an order number is easy to read and type
 | US-08 | `GET /api/restaurants/{id}/dishes?category&maxPrice&availableOnly&sortBy=name\|price&sortDirection&page&pageSize` | 200 |
 | US-09 | `POST /api/customers` | 201 |
 | US-10 | `POST /api/orders` `{ customerId, restaurantId, items: [{ dishId, quantity }] }` | 201 + Location |
+| US-10 | `GET /api/delivery-fee` (for the basket) | 200 `{ fee, freeFrom }` |
 | US-11 | `GET /api/orders/{id}` | 200 |
 | US-12 | `GET /api/customers/{id}/orders?status&page&pageSize` | 200 |
 | US-13 | `PUT /api/orders/{id}/status` `{ status }` | 200 `{ id, status, statusChangedAt }` |
-| US-14 | `POST /api/orders/{id}/cancel` (Sprint 2: `{ reason }`) | 200 `{ id, status, statusChangedAt }` |
+| US-14 | `POST /api/orders/{id}/cancel` `{ reason }` | 200 `{ id, status, statusChangedAt }` |
 | US-15 | adds `isVegetarian` to dish requests and responses, `vegetarianOnly` to the menu | |
+| US-16 | makes `reason` required when cancelling; adds `cancellationReason` and `cancelledAt` to US-11 | |
 
 Every 201 returns the created item in the body. For US-10 that is the full order in the same shape as US-11: number, status, dish lines, subtotal, delivery fee and total.
 
@@ -134,7 +136,7 @@ The domain also guards its own invariants. An invalid value reaching the domain 
 Sprint 1 is tagged `v1.0-sprint1` and treated as live. Its migrations are never edited afterwards.
 
 - US-15: new non-null `IsVegetarian` column, default false. In requests it is optional: leaving it out means false when adding a dish, and keeps the current value when editing, so an older client changing a price cannot remove the label.
-- US-16: two new nullable columns. The reason is required for new cancellations (1-250 characters after trimming); older cancelled orders keep null values.
+- US-16: two new nullable columns. The reason is required for new cancellations (1-250 characters, not blank); older cancelled orders keep null values.
 - An integration test migrates a database to the last Sprint 1 migration, inserts data, upgrades it, and checks nothing was lost.
 
 ## 8. Sample data
@@ -154,9 +156,9 @@ Angular 21 with standalone components and signals, Tailwind CSS 4, and a develop
 - After sign-up the browser remembers the customer in local storage. Ordering without one leads to sign-up.
 - The sign-up screen also accepts an existing customer number, for sample customers or a new browser. It is checked with the order history endpoint (404 means no such customer), so no extra endpoint is needed. The number is shown after sign-up.
 - The basket lives in the browser and holds one restaurant's dishes at a time.
-- The basket shows the dishes subtotal only. The API decides the delivery fee and it appears on the order, so the configurable rule is never duplicated in the UI.
+- The basket shows the subtotal, delivery fee and total before ordering. It reads the two configured values from `GET /api/delivery-fee`, the one endpoint no story lists, so they are never hard-coded in the UI. The API still works out the charge when the order is placed. If the values cannot be loaded, the basket shows the subtotal only and ordering still works.
 - API error messages are shown to the user. Lists have loading, empty and error states.
-- Visual style is agreed when the first screen is built.
+- Visual style: [ui-design.md](ui-design.md).
 
 ## 10. Testing
 

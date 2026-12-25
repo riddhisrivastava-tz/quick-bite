@@ -45,6 +45,12 @@ export interface Order {
   cancelledAt: string | null;
 }
 
+/** What delivery costs, and the subtotal from which it is free. */
+export interface DeliveryFee {
+  fee: number;
+  freeFrom: number;
+}
+
 /** What the API answers when a status changes. */
 export type OrderStatusChange = Pick<Order, 'id' | 'status' | 'statusChangedAt'>;
 
@@ -72,6 +78,11 @@ export class OrderApi {
   /** US-10 */
   place(order: NewOrder) {
     return this.http.post<Order>('/api/orders', order);
+  }
+
+  /** US-10, to show the fee before ordering. */
+  deliveryFee() {
+    return httpResource<DeliveryFee>(() => '/api/delivery-fee');
   }
 
   /** US-11 */

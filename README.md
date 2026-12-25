@@ -2,7 +2,7 @@
 
 A food ordering platform: customers order from local restaurants, and restaurants fulfil the orders. It has a .NET 10 API and an Angular 21 frontend.
 
-**Status:** all 16 stories are done, in the API and on screen: restaurants, menus, customer sign-up, placing and viewing an order, order history, and moving an order forward or cancelling it with a reason, and vegetarian dishes.
+**Status:** all 16 stories are done, in the API and on screen: restaurants, menus, customer sign-up, placing and viewing an order, order history, moving an order forward, cancelling it with a reason, and vegetarian dishes.
 
 ## What you need
 
@@ -28,6 +28,8 @@ Open http://localhost:5080/scalar for the API docs. PostgreSQL runs on port **54
 | Start again with an empty database | `docker compose down -v`, then the two commands above |
 
 The first start creates the tables and adds 6 restaurants, 42 dishes and 3 customers to try it with. Data already there is never changed. On an empty database the log shows one `Failed executing DbCommand` for `__EFMigrationsHistory`. That is normal: EF Core looks for its table before creating it.
+
+**Upgrading from an earlier version** needs nothing extra: start the new version, and it adds the missing tables and columns to the database you already have. Nothing is lost. The two Sprint 2 changes only add columns, and [UpgradeTests.cs](backend/tests/QuickBite.IntegrationTests/UpgradeTests.cs) proves it with a database filled by Sprint 1. The API does this by itself only in Development.
 
 ## Try every story
 

@@ -65,6 +65,10 @@ public class OrdersApiTests(QuickBiteApiFactory api) : IAsyncLifetime
         Assert.Equivalent(order, fetched, strict: true);
     }
 
+    [Fact]
+    public async Task DeliveryFee_ReturnsTheConfiguredValues() =>
+        Assert.Equal("""{"fee":40,"freeFrom":500}""", await _client.GetStringAsync("/api/delivery-fee"));
+
     [Theory]
     [InlineData("499.99", "40", "539.99")]
     [InlineData("500", "0", "500")]

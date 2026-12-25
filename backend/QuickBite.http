@@ -154,6 +154,9 @@ Content-Type: application/json
 # These use the sample data: customer 1 (Asha), restaurant 1 (Spice Hub, open) and restaurant 6 (Midnight Rolls, closed).
 # Run them in order. The requests above may have changed dish 1, so its price can differ.
 
+### US-10 The delivery fee the basket shows (200)
+GET {{host}}/api/delivery-fee
+
 ### US-10 Place an order (201, delivery fee 40 because the dishes cost less than 500)
 POST {{host}}/api/orders
 Content-Type: application/json

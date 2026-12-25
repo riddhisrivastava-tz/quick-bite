@@ -1,5 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+  TestRequest,
+} from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -16,6 +20,7 @@ describe('BasketPage', () => {
   let fixture: ComponentFixture<BasketPage>;
   let page: HTMLElement;
   let basket: Basket;
+  let deliveryFee: TestRequest;
 
   beforeEach(async () => {
     localStorage.clear();
@@ -32,12 +37,20 @@ describe('BasketPage', () => {
     basket.setQuantity(4, 2);
     fixture = TestBed.createComponent(BasketPage);
     page = fixture.nativeElement;
-    await fixture.whenStable();
+    TestBed.tick();
+    deliveryFee = http.expectOne('/api/delivery-fee');
   });
+
+  const loadDeliveryFee = async () => {
+    deliveryFee.flush({ fee: 40, freeFrom: 500 });
+    await fixture.whenStable();
+  };
+  const charges = () => [...page.querySelectorAll('dd')].map((dd) => dd.textContent.trim());
 
   afterEach(() => http.verify());
 
   const placeOrder = async () => {
+    await loadDeliveryFee();
     TestBed.inject(CurrentCustomer).remember({ id: 7, fullName: 'Asha Rao' });
     await fixture.whenStable();
     const button = [...page.querySelectorAll('button')].find((b) =>
@@ -48,7 +61,30 @@ describe('BasketPage', () => {
     return http.expectOne('/api/orders');
   };
 
-  it('asks a new customer to sign up first', () => {
+  it('shows the delivery fee and total, and free delivery from the configured amount', async () => {
+    await loadDeliveryFee();
+    expect(charges()).toEqual(['₹560', 'Free', '₹560']);
+
+    basket.setQuantity(4, 1);
+    await fixture.whenStable();
+    expect(charges()).toEqual(['₹280', '₹40', '₹320']);
+    expect(page.textContent).toContain('Free when the dishes cost ₹500 or more');
+
+    basket.add({ id: 1, name: 'Spice Hub' }, { id: 9, name: 'Thali', price: 220 });
+    await fixture.whenStable();
+    expect(charges()).toEqual(['₹500', 'Free', '₹500']);
+  });
+
+  it('still shows the subtotal when the delivery fee cannot be loaded', async () => {
+    deliveryFee.flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+
+    expect(charges()).toEqual(['₹560']);
+    expect(page.textContent).toContain('Delivery is added when you place the order.');
+  });
+
+  it('asks a new customer to sign up first', async () => {
+    await loadDeliveryFee();
     expect(page.textContent).toContain('Sign up to order');
     expect(page.textContent).not.toContain('Place order');
   });
